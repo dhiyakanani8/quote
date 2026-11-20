@@ -3,47 +3,113 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-    <title>QuoteVault Pro | Master Station</title>
-    <!-- Premium Fonts -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#ff6b6b">
+    <title>QuoteVault Kids | Colorful Studio</title>
+
+    <!-- Playful Kids + Gujarati Fonts -->
     <link
-        href="https://fonts.googleapis.com/css2?family=Anek+Gujarati:wght@100..800&family=Baloo+Bhai+2:wght@400..800&family=Farsan&family=Hind+Vadodara:wght@300..700&family=Mogra&family=Mukta+Vaani:wght@200..800&family=Rasa:ital,wght@0,300..700;1,300..700&family=Shrikhand&family=Noto+Sans+Gujarati:wght@100..900&family=Kumar+One&family=Laila:wght@300..700&family=Kalam:wght@300..700&family=Montserrat:wght@100..900&family=Poppins:wght@100..900&family=Bebas+Neue&family=Space+Grotesk:wght@300..700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800;900&family=Anek+Gujarati:wght@100..800&family=Baloo+Bhai+2:wght@400..800&family=Farsan&family=Hind+Vadodara:wght@300..700&family=Mogra&family=Mukta+Vaani:wght@200..800&family=Rasa:ital,wght@0,300..700;1,300..700&family=Shrikhand&family=Noto+Sans+Gujarati:wght@100..900&family=Kumar+One&family=Laila:wght@300..700&family=Kalam:wght@300..700&family=Montserrat:wght@100..900&family=Poppins:wght@400;600;700;800&family=Bebas+Neue&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
     <style>
         :root {
-            --bg: #000000;
-            --surface: #121214;
-            --surface-light: #1e1e20;
-            --accent: #3b82f6;
-            --text-main: #ffffff;
-            --text-dim: #a1a1aa;
-            --nav-height: 75px;
-            --green: #059669;
-            --red: #dc2626;
+            /* Default: Kids Rainbow Playful Theme */
+            --bg: #fffaf0;
+            --bg-pattern: radial-gradient(circle at 12% 18%, rgba(255, 107, 107, 0.12) 0%, transparent 28%),
+                          radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.14) 0%, transparent 30%),
+                          radial-gradient(circle at 80% 75%, rgba(250, 204, 21, 0.15) 0%, transparent 32%),
+                          radial-gradient(circle at 18% 82%, rgba(168, 85, 247, 0.12) 0%, transparent 30%);
+            --surface: #ffffff;
+            --surface-light: #f1f5f9;
+            --input-bg: #ffffff;
+            --border: #e2e8f0;
+            --accent: #ff595e;
+            --accent-2: #8b5cf6;
+            --accent-glow: rgba(255, 89, 94, 0.28);
+            --text-main: #1e1b4b;
+            --text-dim: #64748b;
+            --nav-height: 72px;
+            --green: #10b981;
+            --red: #ef4444;
+            --amber: #f59e0b;
+            --blue: #0ea5e9;
+            --purple: #8b5cf6;
+            --orange: #f97316;
+            --pink: #ec4899;
+            --glass: rgba(255, 255, 255, 0.88);
+            --card-shadow: 0 8px 0 rgba(15, 23, 42, 0.06), 0 12px 24px rgba(15, 23, 42, 0.06);
+            --is-light: 1;
         }
 
-        /* Theme Variants */
-        body.theme-solar {
-            --bg: #1a1614;
-            --surface: #26211e;
-            --surface-light: #362f2b;
-            --accent: #eab308;
+        body.theme-candy {
+            --bg: #fdf2f8;
+            --bg-pattern: radial-gradient(circle at 20% 20%, rgba(236, 72, 153, 0.15) 0%, transparent 35%),
+                          radial-gradient(circle at 85% 30%, rgba(168, 85, 247, 0.14) 0%, transparent 35%),
+                          radial-gradient(circle at 50% 85%, rgba(56, 189, 248, 0.15) 0%, transparent 35%);
+            --surface: #ffffff;
+            --surface-light: #fce7f3;
+            --input-bg: #ffffff;
+            --border: #fbcfe8;
+            --accent: #ec4899;
+            --accent-2: #06b6d4;
+            --accent-glow: rgba(236, 72, 153, 0.28);
+            --text-main: #4a044e;
+            --text-dim: #9d174d;
+            --glass: rgba(253, 242, 248, 0.9);
+        }
+
+        body.theme-dark {
+            --bg: #050507;
+            --bg-pattern: none;
+            --surface: #121216;
+            --surface-light: #1e1e24;
+            --input-bg: #0a0a0d;
+            --border: rgba(255, 255, 255, 0.1);
+            --accent: #3b82f6;
+            --accent-2: #8b5cf6;
+            --accent-glow: rgba(59, 130, 246, 0.25);
+            --text-main: #ffffff;
+            --text-dim: #9ca3af;
+            --glass: rgba(12, 12, 15, 0.85);
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            --is-light: 0;
         }
 
         body.theme-ocean {
-            --bg: #0f172a;
-            --surface: #1e293b;
-            --surface-light: #334155;
+            --bg: #09101f;
+            --bg-pattern: none;
+            --surface: #121c30;
+            --surface-light: #1e2d48;
+            --input-bg: #0b1426;
+            --border: rgba(255, 255, 255, 0.1);
             --accent: #0ea5e9;
+            --accent-2: #38bdf8;
+            --accent-glow: rgba(14, 165, 233, 0.25);
+            --text-main: #ffffff;
+            --text-dim: #94a3b8;
+            --glass: rgba(9, 16, 31, 0.88);
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            --is-light: 0;
         }
 
         body.theme-emerald {
-            --bg: #061611;
-            --surface: #0a241c;
-            --surface-light: #123d30;
+            --bg: #04120d;
+            --bg-pattern: none;
+            --surface: #0a2018;
+            --surface-light: #123327;
+            --input-bg: #061812;
+            --border: rgba(255, 255, 255, 0.1);
             --accent: #10b981;
+            --accent-2: #34d399;
+            --accent-glow: rgba(16, 185, 129, 0.25);
+            --text-main: #ffffff;
+            --text-dim: #a7f3d0;
+            --glass: rgba(4, 18, 13, 0.88);
+            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            --is-light: 0;
         }
 
         * {
@@ -51,143 +117,277 @@
             -webkit-tap-highlight-color: transparent;
         }
 
-        body {
+        html, body {
             margin: 0;
-            font-family: 'Poppins', sans-serif;
+            padding: 0;
+            font-family: 'Nunito', 'Poppins', sans-serif;
             background-color: var(--bg);
+            background-image: var(--bg-pattern);
+            background-attachment: fixed;
             color: var(--text-main);
             overflow-x: hidden;
-            padding-bottom: calc(var(--nav-height) + 20px);
-            transition: background 0.3s;
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
 
-        input,
-        select {
+        body {
+            padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 26px);
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        input, select {
             width: 100%;
-            background: var(--bg);
-            border: 1px solid var(--surface-light);
-            padding: 12px 16px;
-            border-radius: 12px;
-            color: white;
+            background: var(--input-bg);
+            border: 2px solid var(--border);
+            padding: 11px 14px;
+            border-radius: 16px;
+            color: var(--text-main);
             font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
             outline: none;
-            transition: 0.2s;
+            transition: border-color 0.2s, box-shadow 0.2s;
         }
 
-        input:focus,
-        select:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+        input:focus, select:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.2);
+        }
+
+        button {
+            font-family: inherit;
         }
 
         .btn-primary {
-            background: var(--accent);
-            color: white;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            color: #ffffff;
             border: none;
-            padding: 14px;
-            border-radius: 12px;
-            font-weight: 700;
+            border-bottom: 4px solid rgba(0, 0, 0, 0.18);
+            padding: 13px 18px;
+            border-radius: 18px;
+            font-weight: 800;
+            font-size: 14px;
             width: 100%;
             cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 8px 20px var(--accent-glow);
+            transition: transform 0.12s ease;
         }
 
-        /* --- Header --- */
+        .btn-primary:active {
+            transform: translateY(2px);
+            border-bottom-width: 2px;
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 14px;
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-bottom-width: 4px;
+            color: var(--text-main);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 15px;
+            position: relative;
+            transition: transform 0.12s;
+        }
+
+        .icon-btn:active {
+            transform: translateY(2px) scale(0.95);
+        }
+
+        /* --- Rainbow Top Strip & Unified Sticky Shell --- */
+        .rainbow-strip {
+            height: 5px;
+            width: 100%;
+            background: linear-gradient(90deg, #ff595e, #ff924c, #ffca3a, #8ac926, #1982c4, #8b5cf6, #ec4899);
+        }
+
+        .top-shell {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: var(--glass);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 2px solid var(--border);
+        }
+
         header {
-            padding: 15px 20px;
+            padding: 10px 16px 6px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            position: sticky;
-            top: 0;
-            background: rgba(0, 0, 0, 0.85);
-            backdrop-filter: blur(10px);
-            z-index: 1000;
-            border-bottom: 1px solid var(--surface-light);
         }
 
-        .logo {
-            font-size: 20px;
-            font-weight: 900;
-            letter-spacing: -1px;
-        }
-
-        .logo span {
-            color: var(--accent);
-        }
-
-        /* --- Setup Drawer --- */
-        .setup-drawer {
-            display: none;
-            padding: 20px;
-            background: var(--surface);
-            margin: 10px;
-            border-radius: 20px;
-            border: 1px solid var(--surface-light);
-        }
-
-        .setup-label {
-            font-size: 10px;
-            font-weight: 800;
-            color: var(--text-dim);
-            margin: 15px 0 6px;
-            text-transform: uppercase;
-        }
-
-        /* --- Tabs --- */
-        .tabs-container {
-            display: flex;
-            gap: 10px;
-            overflow-x: auto;
-            padding: 12px 15px 6px 15px;
-            scrollbar-width: none;
-            background: var(--bg);
-            position: sticky;
-            top: 55px;
-            z-index: 999;
-        }
-
-        .tab-pill {
-            padding: 8px 18px;
-            background: var(--surface);
-            border-radius: 30px;
-            white-space: nowrap;
-            font-size: 13px;
-            color: var(--text-dim);
-            border: 1px solid var(--surface-light);
-            cursor: pointer;
-            transition: 0.2s;
-        }
-
-        .tab-pill.active {
-            background: var(--accent);
-            color: white;
-            border-color: var(--accent);
-        }
-
-        /* --- QUICK STATUS FILTER BAR (NEW) --- */
-        .status-toggle-bar {
+        .logo-wrap {
             display: flex;
             align-items: center;
             gap: 10px;
-            padding: 8px 15px 12px 15px;
-            background: var(--bg);
-            position: sticky;
-            top: 105px;
-            z-index: 998;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .logo {
+            font-family: 'Fredoka', 'Nunito', sans-serif;
+            font-size: 23px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            background: linear-gradient(90deg, #ff595e, #f97316, #eab308, #10b981, #0ea5e9, #8b5cf6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .counter-badge {
+            font-size: 11px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffca3a, #ff924c);
+            color: #451a03;
+            padding: 4px 11px;
+            border-radius: 99px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 3px 0 rgba(180, 83, 9, 0.25);
+        }
+
+        .counter-badge .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #ffffff;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* --- Quick Search + Filter Bar --- */
+        .quick-bar {
+            padding: 4px 16px 8px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .search-box {
+            flex: 1;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-box i.fa-magnifying-glass {
+            position: absolute;
+            left: 14px;
+            color: var(--purple);
+            font-size: 14px;
+            pointer-events: none;
+        }
+
+        .search-box input {
+            padding: 9px 36px 9px 38px;
+            border-radius: 99px;
+            font-size: 13px;
+            background: var(--surface);
+        }
+
+        .search-clear {
+            position: absolute;
+            right: 10px;
+            background: var(--accent);
+            color: #ffffff;
+            border: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            font-size: 10px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .filter-dot {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent);
+            display: none;
+        }
+
+        /* --- Multicolor Category Tabs --- */
+        .tabs-container {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 4px 16px 8px;
+        }
+
+        .tab-pill {
+            padding: 7px 16px;
+            background: var(--surface);
+            border-radius: 99px;
+            white-space: nowrap;
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--text-main);
+            border: 2px solid var(--border);
+            border-bottom-width: 4px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .tab-pill:nth-child(5n+1) { border-color: #93c5fd; }
+        .tab-pill:nth-child(5n+2) { border-color: #f9a8d4; }
+        .tab-pill:nth-child(5n+3) { border-color: #fde047; }
+        .tab-pill:nth-child(5n+4) { border-color: #6ee7b7; }
+        .tab-pill:nth-child(5n+5) { border-color: #c4b5fd; }
+
+        .tab-pill.active {
+            background: linear-gradient(135deg, #ff595e, #ff924c);
+            color: #ffffff;
+            border-color: #e11d48;
+            box-shadow: 0 4px 14px rgba(255, 89, 94, 0.35);
+            transform: translateY(-1px);
+        }
+
+        /* --- Status Filter Chips --- */
+        .status-toggle-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 2px 16px 10px;
+            overflow-x: auto;
         }
 
         .toggle-chip {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 6px 14px;
-            border-radius: 20px;
+            padding: 6px 13px;
+            border-radius: 99px;
             background: var(--surface);
-            border: 1px solid var(--surface-light);
+            border: 2px solid var(--border);
             color: var(--text-dim);
             font-size: 11px;
-            font-weight: 600;
+            font-weight: 800;
+            white-space: nowrap;
             cursor: pointer;
             user-select: none;
             transition: all 0.2s ease;
@@ -197,313 +397,635 @@
             display: none;
         }
 
-        .toggle-chip.active-chip {
-            background: var(--surface-light);
-            color: white;
-            border-color: var(--accent);
+        #lbl-hide-done.active-chip {
+            background: #d1fae5;
+            color: #065f46;
+            border-color: #34d399;
         }
 
-        .toggle-chip i {
-            font-size: 10px;
+        #lbl-hide-del.active-chip {
+            background: #ffe4e6;
+            color: #9f1239;
+            border-color: #fb7185;
         }
 
-        /* --- Cards --- */
+        #saved-count-chip.active-chip {
+            background: #fef3c7;
+            color: #92400e;
+            border-color: #fbbf24;
+        }
+
+        /* --- Setup Drawer --- */
+        .setup-drawer {
+            display: none;
+            padding: 18px;
+            background: var(--surface);
+            margin: 12px 14px 4px;
+            border-radius: 24px;
+            border: 2px solid var(--border);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.14);
+            animation: slideDown 0.25s ease;
+        }
+
+        .setup-drawer.open {
+            display: block;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .setup-label {
+            font-size: 10.5px;
+            font-weight: 800;
+            color: var(--text-dim);
+            margin: 14px 0 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+        }
+
+        /* --- Feed & Multicolor Kids Quote Cards --- */
+        .feed-container {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 10px 14px 12px;
+        }
+
         .quote-card {
             background: var(--surface);
-            border-radius: 24px;
-            padding: 22px;
-            border: 1px solid var(--surface-light);
-            margin: 15px;
-            transition: opacity 0.3s ease, border-color 0.3s ease;
+            border-radius: 26px;
+            padding: 18px;
+            border: 2.5px solid var(--border);
+            margin-bottom: 16px;
+            box-shadow: var(--card-shadow);
+            transition: transform 0.2s ease, opacity 0.25s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Playful Multicolor Card Cycling on Light Kids Themes */
+        body:not(.theme-dark):not(.theme-ocean):not(.theme-emerald) .quote-card:nth-child(5n+1) {
+            background: linear-gradient(165deg, #ffffff 0%, #eff6ff 100%);
+            border-color: #7dd3fc;
+            box-shadow: 0 7px 0 #bae6fd, 0 14px 24px rgba(14, 165, 233, 0.12);
+        }
+
+        body:not(.theme-dark):not(.theme-ocean):not(.theme-emerald) .quote-card:nth-child(5n+2) {
+            background: linear-gradient(165deg, #ffffff 0%, #fefce8 100%);
+            border-color: #fcd34d;
+            box-shadow: 0 7px 0 #fde68a, 0 14px 24px rgba(245, 158, 11, 0.12);
+        }
+
+        body:not(.theme-dark):not(.theme-ocean):not(.theme-emerald) .quote-card:nth-child(5n+3) {
+            background: linear-gradient(165deg, #ffffff 0%, #fdf2f8 100%);
+            border-color: #f9a8d4;
+            box-shadow: 0 7px 0 #fbcfe8, 0 14px 24px rgba(236, 72, 153, 0.12);
+        }
+
+        body:not(.theme-dark):not(.theme-ocean):not(.theme-emerald) .quote-card:nth-child(5n+4) {
+            background: linear-gradient(165deg, #ffffff 0%, #ecfdf5 100%);
+            border-color: #6ee7b7;
+            box-shadow: 0 7px 0 #a7f3d0, 0 14px 24px rgba(16, 185, 129, 0.12);
+        }
+
+        body:not(.theme-dark):not(.theme-ocean):not(.theme-emerald) .quote-card:nth-child(5n+5) {
+            background: linear-gradient(165deg, #ffffff 0%, #f5f3ff 100%);
+            border-color: #c4b5fd;
+            box-shadow: 0 7px 0 #ddd6fe, 0 14px 24px rgba(139, 92, 246, 0.12);
         }
 
         .quote-card.is-done-card {
-            border-color: rgba(5, 150, 105, 0.4);
+            border-color: #10b981 !important;
         }
 
         .quote-card.is-del-card {
-            border-color: rgba(220, 38, 38, 0.4);
-        }
-
-        .quote-content {
-            font-size: 17px;
-            line-height: 1.6;
-            white-space: pre-wrap;
-            margin-bottom: 20px;
-            font-family: 'Anek Gujarati';
+            border-color: #ef4444 !important;
         }
 
         .quote-meta {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 15px;
-            font-size: 11px;
+            margin-bottom: 14px;
+            font-size: 11.5px;
+            font-weight: 700;
             color: var(--text-dim);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            border-bottom: 2px dashed var(--border);
             padding-bottom: 10px;
+            gap: 8px;
         }
 
         .meta-group {
             display: flex;
             align-items: center;
             gap: 10px;
+            flex-wrap: wrap;
         }
 
         .meta-item {
-            display: flex;
+            display: inline-flex;
             align-items: center;
-            gap: 4px;
+            gap: 5px;
+            background: var(--surface);
+            padding: 3px 9px;
+            border-radius: 99px;
+            border: 1px solid var(--border);
         }
 
-        .meta-item i {
-            color: var(--accent);
-            font-size: 12px;
+        .meta-item i.fa-calendar { color: var(--blue); }
+        .meta-item i.fa-heart { color: var(--pink); }
+        .meta-item i.fa-eye { color: var(--purple); }
+
+        .bookmark-btn {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            color: var(--text-dim);
+            font-size: 14px;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.15s, color 0.2s, border-color 0.2s;
+        }
+
+        .bookmark-btn.saved {
+            color: #f59e0b;
+            border-color: #fbbf24;
+            background: #fef3c7;
+            transform: scale(1.1);
         }
 
         .status-badge {
             font-size: 9px;
-            font-weight: 800;
-            padding: 2px 8px;
-            border-radius: 6px;
+            font-weight: 900;
+            padding: 3px 9px;
+            border-radius: 99px;
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
 
         .badge-done {
-            background: rgba(5, 150, 105, 0.2);
-            color: #34d399;
-            border: 1px solid #059669;
+            background: #10b981;
+            color: #ffffff;
         }
 
         .badge-del {
-            background: rgba(220, 38, 38, 0.2);
-            color: #f87171;
-            border: 1px solid #dc2626;
+            background: #ef4444;
+            color: #ffffff;
+        }
+
+        .quote-content {
+            font-size: 17.5px;
+            font-weight: 600;
+            line-height: 1.65;
+            white-space: pre-wrap;
+            margin-bottom: 18px;
+            font-family: 'Anek Gujarati', 'Nunito', sans-serif;
+            color: var(--text-main);
+            word-break: break-word;
         }
 
         .action-row {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 10px;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 7px;
         }
 
         .action-btn {
-            background: var(--surface-light);
-            border: 1px solid transparent;
-            padding: 10px 5px;
-            border-radius: 14px;
-            color: white;
-            font-size: 10px;
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-bottom-width: 4px;
+            padding: 9px 4px;
+            border-radius: 16px;
+            color: var(--text-main);
+            font-size: 10.5px;
+            font-weight: 800;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 6px;
+            justify-content: center;
+            gap: 4px;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: transform 0.12s ease, background 0.2s ease;
         }
 
-        /* DISTINCT ACTION BUTTON COLORS */
+        .action-btn i {
+            font-size: 14px;
+        }
+
+        .action-btn:active {
+            transform: translateY(2px);
+            border-bottom-width: 2px;
+        }
+
+        /* Individual Kids Rainbow Colors on Action Buttons */
+        .btn-copy { border-color: #bae6fd; color: #0284c7; }
+        .btn-studio { border-color: #ddd6fe; color: #7c3aed; }
+        .btn-share { border-color: #fed7aa; color: #ea580c; }
+        .btn-done-def { border-color: #a7f3d0; color: #059669; }
+        .btn-del-def { border-color: #fecdd3; color: #e11d48; }
+
+        body.theme-dark .action-btn,
+        body.theme-ocean .action-btn,
+        body.theme-emerald .action-btn {
+            background: var(--surface-light);
+            color: var(--text-main);
+            border-color: var(--border);
+        }
+
         .btn-state-done {
-            background: var(--green) !important;
+            background: linear-gradient(135deg, #10b981, #059669) !important;
             color: #ffffff !important;
-            border-color: #34d399 !important;
-            box-shadow: 0 0 10px rgba(5, 150, 105, 0.3);
+            border-color: #047857 !important;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
         }
 
         .btn-state-del {
-            background: var(--red) !important;
+            background: linear-gradient(135deg, #fb7185, #e11d48) !important;
             color: #ffffff !important;
-            border-color: #f87171 !important;
-            box-shadow: 0 0 10px rgba(220, 38, 38, 0.3);
+            border-color: #be123c !important;
+            box-shadow: 0 4px 12px rgba(225, 29, 72, 0.35);
         }
 
-        /* --- Filter Drawer --- */
+        /* --- Skeleton Loader & Empty State --- */
+        .skeleton-card {
+            background: var(--surface);
+            border-radius: 24px;
+            padding: 18px;
+            border: 2px solid var(--border);
+            margin-bottom: 14px;
+        }
+
+        .skel-line {
+            height: 12px;
+            border-radius: 99px;
+            background: linear-gradient(90deg, var(--surface-light) 25%, rgba(148,163,184,0.22) 50%, var(--surface-light) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.4s infinite;
+            margin-bottom: 10px;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 46px 24px;
+            color: var(--text-dim);
+            background: var(--surface);
+            border-radius: 26px;
+            border: 2px dashed var(--border);
+        }
+
+        .empty-state i {
+            font-size: 44px;
+            color: var(--amber);
+            margin-bottom: 14px;
+        }
+
+        .empty-state h4 {
+            margin: 0 0 6px;
+            color: var(--text-main);
+            font-size: 17px;
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .empty-state p {
+            margin: 0 0 18px;
+            font-size: 13px;
+        }
+
+        /* --- Filter Bottom Sheet --- */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            display: none;
+            z-index: 2000;
+            backdrop-filter: blur(5px);
+        }
+
         #filterDrawer {
             position: fixed;
             bottom: -100%;
             left: 0;
             right: 0;
-            width: 100%;
+            margin: 0 auto;
+            max-width: 680px;
             background: var(--surface);
             border-radius: 30px 30px 0 0;
-            padding: 25px;
+            padding: 12px 22px calc(24px + env(safe-area-inset-bottom));
             z-index: 2100;
-            transition: 0.4s ease;
-            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.5);
-            max-height: 85vh;
+            transition: bottom 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.25);
+            max-height: 86vh;
             overflow-y: auto;
+            border-top: 3px solid var(--border);
         }
 
         #filterDrawer.open {
             bottom: 0;
         }
 
-        .overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.8);
-            display: none;
-            z-index: 1500;
-            backdrop-filter: blur(5px);
+        .sheet-handle {
+            width: 46px;
+            height: 5px;
+            border-radius: 99px;
+            background: var(--border);
+            margin: 0 auto 16px;
         }
 
         .month-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 10px;
-            margin: 15px 0;
+            gap: 8px;
+            margin: 10px 0 14px;
         }
 
         .month-pill {
-            padding: 10px;
-            background: var(--bg);
-            border: 1px solid var(--surface-light);
-            border-radius: 10px;
+            padding: 10px 8px;
+            background: var(--surface-light);
+            border: 2px solid var(--border);
+            border-radius: 14px;
             text-align: center;
             font-size: 12px;
+            font-weight: 800;
             color: var(--text-dim);
             cursor: pointer;
+            transition: 0.2s;
+            white-space: nowrap;
         }
 
         .month-pill.active {
-            background: var(--accent);
-            color: white;
-            border-color: var(--accent);
+            background: linear-gradient(135deg, var(--blue), var(--purple));
+            color: #ffffff;
+            border-color: transparent;
         }
 
-        /* --- STUDIO --- */
+        /* --- CREATOR STUDIO (PRO COLORFUL) --- */
         #studio {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: #000;
+            inset: 0;
+            background: #1e1b4b;
             z-index: 3000;
             display: none;
             flex-direction: column;
         }
 
+        .studio-header {
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--border);
+            background: var(--surface);
+            color: var(--text-main);
+        }
+
+        .studio-title {
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            font-size: 16px;
+            background: linear-gradient(90deg, #ff595e, #f97316, #8b5cf6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .studio-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .btn-export {
+            background: linear-gradient(135deg, #10b981, #0ea5e9);
+            border: none;
+            border-bottom: 3px solid rgba(0,0,0,0.2);
+            color: #ffffff;
+            padding: 8px 14px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 12px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
         .canvas-wrap {
             flex: 1;
+            min-height: 0;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 20px;
-            background: #0a0a0a;
+            padding: 16px;
+            background: radial-gradient(circle at center, #312e81 0%, #1e1b4b 100%);
+            overflow: hidden;
         }
 
         #canvas {
             position: relative;
-            width: 100%;
-            max-width: 340px;
+            width: 310px;
+            max-width: 100%;
+            max-height: 100%;
             aspect-ratio: 1/1;
-            background: var(--accent);
+            background: linear-gradient(135deg, #ff595e, #ffca3a, #38bdf8);
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 40px;
+            padding: 32px;
             text-align: center;
-            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
             background-size: cover;
             background-position: center;
-            transition: background 0.2s;
+            overflow: hidden;
+            border-radius: 16px;
+            transition: background 0.2s, padding 0.2s;
+        }
+
+        #canvas-bg-layer {
+            position: absolute;
+            inset: -10px;
+            background-size: cover;
+            background-position: center;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        #canvas-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0);
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        #canvas-quote-mark {
+            position: relative;
+            z-index: 5;
+            font-size: 38px;
+            line-height: 1;
+            font-family: Georgia, serif;
+            color: rgba(255, 255, 255, 0.65);
+            margin-bottom: 6px;
+            display: none;
+            user-select: none;
         }
 
         #canvas-text {
-            font-size: 22px;
-            color: #fff;
+            position: relative;
+            font-size: 21px;
+            line-height: 1.5;
+            color: #ffffff;
             outline: none;
             white-space: pre-wrap;
             z-index: 5;
-            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
             width: 100%;
-            font-family: 'Anek Gujarati';
+            font-family: 'Anek Gujarati', 'Fredoka', sans-serif;
+            word-break: break-word;
+        }
+
+        #canvas-watermark {
+            position: relative;
+            z-index: 5;
+            margin-top: 14px;
+            font-size: 11px;
+            letter-spacing: 1px;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.85);
+            display: none;
         }
 
         .studio-controls {
             background: var(--surface);
-            border-radius: 30px 30px 0 0;
-            padding: 20px;
-            max-height: 55vh;
+            color: var(--text-main);
+            border-radius: 28px 28px 0 0;
+            padding: 12px 18px calc(16px + env(safe-area-inset-bottom));
+            max-height: 44vh;
             overflow-y: auto;
-            border-top: 1px solid var(--surface-light);
+            border-top: 3px solid var(--border);
         }
 
         .c-tab-row {
-            display: flex;
-            border-bottom: 1px solid var(--surface-light);
-            margin-bottom: 15px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            background: var(--surface-light);
+            padding: 4px;
+            border-radius: 16px;
+            margin-bottom: 12px;
         }
 
         .c-tab {
-            flex: 1;
-            padding: 10px;
+            padding: 8px 4px;
             text-align: center;
-            font-size: 12px;
+            font-size: 11.5px;
             color: var(--text-dim);
             font-weight: 800;
             cursor: pointer;
+            border-radius: 12px;
+            transition: 0.2s;
         }
 
         .c-tab.active {
-            color: var(--accent);
-            border-bottom: 2px solid var(--accent);
+            color: #fff;
+            background: linear-gradient(135deg, #ff595e, #8b5cf6);
         }
 
-        .pane {
-            display: none;
-        }
-
-        .pane.active {
-            display: block;
-        }
+        .pane { display: none; }
+        .pane.active { display: block; }
 
         .scroll-row {
             display: flex;
             gap: 10px;
             overflow-x: auto;
-            padding: 10px 0;
-            scrollbar-width: none;
+            padding: 6px 0;
+        }
+
+        .template-card {
+            flex-shrink: 0;
+            width: 86px;
+            height: 82px;
+            border-radius: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 5px 12px rgba(0, 0, 0, 0.12);
+            text-align: center;
+            transition: transform 0.15s;
+        }
+
+        .template-card:active {
+            transform: scale(0.94);
         }
 
         .color-dot {
-            width: 42px;
-            height: 42px;
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
             flex-shrink: 0;
-            border: 2px solid rgba(255, 255, 255, 0.2);
+            border: 3px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+            cursor: pointer;
         }
 
         .font-card {
             background: var(--surface-light);
-            padding: 12px 20px;
-            border-radius: 12px;
+            padding: 10px 16px;
+            border-radius: 14px;
             white-space: nowrap;
             cursor: pointer;
-            border: 1px solid transparent;
-            font-size: 14px;
+            border: 2px solid var(--border);
+            font-size: 13px;
+            color: var(--text-main);
+        }
+
+        .font-card.active {
+            border-color: var(--purple);
+            background: rgba(139, 92, 246, 0.14);
         }
 
         .dynamic-picker {
             display: flex;
             align-items: center;
-            gap: 15px;
-            margin-top: 10px;
-            background: var(--bg);
-            padding: 10px;
-            border-radius: 12px;
+            gap: 12px;
+            margin-top: 8px;
+            background: var(--surface-light);
+            padding: 10px 12px;
+            border-radius: 16px;
+            border: 2px solid var(--border);
+        }
+
+        .dynamic-picker input[type="range"] {
+            padding: 0;
+            border: none;
+            background: transparent;
+            box-shadow: none;
+            accent-color: var(--accent);
         }
 
         .picker-btn {
-            width: 40px;
-            height: 40px;
-            border-radius: 8px;
-            border: 2px solid #fff;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
             padding: 0;
             overflow: hidden;
             cursor: pointer;
@@ -511,58 +1033,208 @@
         }
 
         .picker-btn input {
-            width: 60px;
-            height: 60px;
+            width: 56px;
+            height: 56px;
             border: none;
             cursor: pointer;
             margin: -10px;
+            padding: 0;
         }
 
-        /* --- Footer --- */
+        .chip-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .mini-pill {
+            padding: 8px 13px;
+            background: var(--surface-light);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-main);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .mini-pill.active {
+            background: var(--purple);
+            color: white;
+            border-color: var(--purple);
+        }
+
+        /* --- Bottom Navigation --- */
         .bottom-nav {
             position: fixed;
             bottom: 0;
-            width: 100%;
-            height: var(--nav-height);
-            background: rgba(0, 0, 0, 0.9);
-            border-top: 1px solid var(--surface-light);
+            left: 0;
+            right: 0;
+            height: calc(var(--nav-height) + env(safe-area-inset-bottom));
+            padding-bottom: env(safe-area-inset-bottom);
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 2px solid var(--border);
             display: flex;
             justify-content: space-around;
             align-items: center;
             z-index: 1000;
-            padding-bottom: 15px;
         }
 
         .nav-item {
             color: var(--text-dim);
             text-decoration: none;
-            font-size: 10px;
+            font-size: 10.5px;
+            font-weight: 800;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 4px;
+            gap: 3px;
+            padding: 6px 14px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: color 0.2s, transform 0.15s;
         }
 
-        .nav-item.active {
-            color: var(--accent);
+        .nav-item i {
+            font-size: 19px;
+        }
+
+        #nav-vault.active { color: var(--blue); }
+        #nav-saved.active { color: var(--amber); }
+
+        .nav-create {
+            background: linear-gradient(135deg, #ff595e, #ff924c, #f59e0b);
+            color: #ffffff !important;
+            padding: 11px 20px;
+            border-radius: 20px;
+            border-bottom: 4px solid rgba(190, 18, 60, 0.35);
+            flex-direction: row;
+            gap: 7px;
+            font-size: 13px;
+            font-weight: 800;
+            box-shadow: 0 6px 20px rgba(255, 89, 94, 0.35);
+        }
+
+        .nav-create:active {
+            transform: translateY(2px);
+        }
+
+        .nav-create i {
+            font-size: 15px;
+        }
+
+        /* --- Floating Back To Top & Toast --- */
+        #scrollTopBtn {
+            position: fixed;
+            right: 16px;
+            bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 14px);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--blue), var(--purple));
+            border: 3px solid #ffffff;
+            color: #ffffff;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 950;
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.35);
+        }
+
+        #toast {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-80px);
+            background: var(--text-main);
+            color: var(--bg);
+            padding: 10px 20px;
+            border-radius: 99px;
+            font-size: 12.5px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 5000;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s;
+            opacity: 0;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        #toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
         }
     </style>
 </head>
 
 <body>
 
-    <header>
-        <div class="logo">Quote<span>Vault.</span></div>
-        <div style="display:flex; gap:12px; align-items:center;">
-            <i class="fa-solid fa-sliders" onclick="toggleElement('setup-drawer')" style="color:var(--text-dim); cursor:pointer;"></i>
-            <div id="counter"
-                style="font-size:10px; font-weight:900; background:var(--accent); color:white; padding:4px 10px; border-radius:20px;">
-                0 / 0</div>
+    <!-- Toast Notification -->
+    <div id="toast"><i class="fa-solid fa-circle-check" style="color:#ffca3a"></i> <span id="toast-msg">Done</span></div>
+
+    <!-- Unified Sticky Header & Controls -->
+    <div class="top-shell">
+        <div class="rainbow-strip"></div>
+        <header>
+            <div class="logo-wrap">
+                <div class="logo"><i class="fa-solid fa-wand-sparkles" style="color:#ff595e"></i> QuoteVault.</div>
+                <div id="counter" class="counter-badge"><span class="dot"></span> 0 / 0</div>
+            </div>
+            <div class="header-actions">
+                <button id="refreshBtn" class="icon-btn" style="color:var(--blue);" title="Refresh"><i class="fa-solid fa-rotate"></i></button>
+                <button class="icon-btn" style="color:var(--purple);" onclick="toggleSetup()" title="Workspace Settings"><i class="fa-solid fa-sliders"></i></button>
+            </div>
+        </header>
+
+        <!-- Quick Search + Filter Button -->
+        <div class="quick-bar">
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input id="search-input" placeholder="Search fun quotes..." oninput="onQuickSearch()">
+                <button id="search-clear" class="search-clear" onclick="clearQuickSearch()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <button class="icon-btn" style="color:var(--orange);" onclick="toggleFilter()" title="Advanced Filters">
+                <i class="fa-solid fa-filter"></i>
+                <span id="filter-dot" class="filter-dot"></span>
+            </button>
         </div>
-    </header>
+
+        <!-- Category Tabs -->
+        <div id="tabs" class="tabs-container no-scrollbar"></div>
+
+        <!-- Quick Status Filter Chips -->
+        <div class="status-toggle-bar no-scrollbar">
+            <label class="toggle-chip active-chip" id="lbl-hide-done">
+                <input type="checkbox" id="hide-updated" checked onchange="handleCheckboxToggle('hide-updated', 'lbl-hide-done')">
+                <i class="fa-solid fa-check-double"></i> <span>Hide Done</span>
+            </label>
+            <label class="toggle-chip active-chip" id="lbl-hide-del">
+                <input type="checkbox" id="hide-deleted" checked onchange="handleCheckboxToggle('hide-deleted', 'lbl-hide-del')">
+                <i class="fa-solid fa-trash-can"></i> <span>Hide Deleted</span>
+            </label>
+            <button id="saved-count-chip" class="toggle-chip" onclick="switchView(currentView === 'saved' ? 'vault' : 'saved')">
+                <i class="fa-solid fa-star" style="color:var(--amber)"></i> <span id="saved-chip-txt">Saved (0)</span>
+            </button>
+        </div>
+    </div>
 
     <!-- Setup Drawer -->
     <div id="setup-drawer" class="setup-drawer">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-weight:800; font-size:15px; font-family:'Fredoka',sans-serif;">🎨 Workspace Settings</span>
+            <button class="icon-btn" style="width:32px; height:32px;" onclick="toggleSetup()"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
         <div class="setup-label">Google Apps Script Web App URL</div>
         <select id="api-url" onchange="onApiChange()">
             <option value="https://script.google.com/macros/s/AKfycbxk6lpb3kDEq3xp9HdLekqwkF0uJ5cimOmd0iYjZP0g8KakzYrT38E_-LnHKPC-r_OW/exec">
@@ -576,13 +1248,14 @@
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
             <div>
                 <div class="setup-label">Page Load Limit</div>
-                <input type="number" id="page-limit" value="24">
+                <input type="number" id="page-limit" value="24" min="5" max="100" onchange="savePreferences()">
             </div>
             <div>
-                <div class="setup-label">UI Theme</div>
-                <select id="theme-select" onchange="document.body.className = this.value">
-                    <option value="">Midnight (OLED)</option>
-                    <option value="theme-solar">Solar (Warm)</option>
+                <div class="setup-label">Color Theme</div>
+                <select id="theme-select" onchange="applyTheme(this.value)">
+                    <option value="">Kids Rainbow</option>
+                    <option value="theme-candy">Candy Pop</option>
+                    <option value="theme-dark">Midnight (OLED)</option>
                     <option value="theme-ocean">Ocean (Blue)</option>
                     <option value="theme-emerald">Emerald (Green)</option>
                 </select>
@@ -590,43 +1263,50 @@
         </div>
 
         <div class="setup-label">Global Signature (Prefix Name)</div>
-        <input id="prefix-name" placeholder="e.g. @Creative_Writes" value="">
+        <input id="prefix-name" placeholder="e.g. @Creative_Writes" value="" onchange="savePreferences()">
 
-        <button onclick="loadSheets()" class="btn-primary" style="margin-top:10px;">Sync & Save Workspace</button>
-    </div>
-
-    <!-- Category Tabs -->
-    <div id="tabs" class="tabs-container"></div>
-
-    <!-- QUICK STATUS FILTER BAR (Default Checked) -->
-    <div class="status-toggle-bar">
-        <label class="toggle-chip active-chip" id="lbl-hide-done">
-            <input type="checkbox" id="hide-updated" checked onchange="handleCheckboxToggle('hide-updated', 'lbl-hide-done')">
-            <i class="fa-solid fa-check-double"></i> <span>Hide Done</span>
-        </label>
-        <label class="toggle-chip active-chip" id="lbl-hide-del">
-            <input type="checkbox" id="hide-deleted" checked onchange="handleCheckboxToggle('hide-deleted', 'lbl-hide-del')">
-            <i class="fa-solid fa-trash-can"></i> <span>Hide Deleted</span>
-        </label>
+        <button onclick="saveAndSync()" class="btn-primary" style="margin-top:16px;">
+            <i class="fa-solid fa-cloud-arrow-down"></i> Sync & Save Workspace
+        </button>
     </div>
 
     <!-- Quotes Feed -->
-    <div id="quotes-list"></div>
-    <div id="loader" style="text-align:center; padding: 30px; color: var(--text-dim);"><i
-            class="fa-solid fa-spinner fa-spin fa-2xl"></i></div>
+    <div class="feed-container">
+        <div id="quotes-list"></div>
 
-    <!-- Advanced Filter Drawer -->
-    <div class="overlay" id="overlay" onclick="toggleFilter()"></div>
-    <div id="filterDrawer">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-            <h3 style="margin:0">Advanced Filters</h3>
-            <button onclick="resetFilters()"
-                style="background:none; border:none; color:var(--accent); font-weight:bold; font-size:12px; cursor:pointer;">Reset
-                All</button>
+        <div id="loader" style="display:none;">
+            <div class="skeleton-card">
+                <div class="skel-line" style="width:45%;"></div>
+                <div class="skel-line" style="width:92%; margin-top:16px;"></div>
+                <div class="skel-line" style="width:76%;"></div>
+                <div class="skel-line" style="width:60%;"></div>
+            </div>
+            <div class="skeleton-card">
+                <div class="skel-line" style="width:38%;"></div>
+                <div class="skel-line" style="width:88%; margin-top:16px;"></div>
+                <div class="skel-line" style="width:70%;"></div>
+            </div>
         </div>
 
-        <div class="setup-label">Keyword Search</div>
-        <input id="search-input" placeholder="Enter keywords..." oninput="debounceFilter()">
+        <div id="load-more-wrap" style="display:none; padding: 10px 0 20px;">
+            <button class="btn-primary" style="background:linear-gradient(135deg, #0ea5e9, #8b5cf6);" onclick="loadData(true)">
+                <i class="fa-solid fa-sparkles"></i> Load More Quotes
+            </button>
+        </div>
+    </div>
+
+    <!-- Floating Back To Top -->
+    <button id="scrollTopBtn" onclick="scrollToTop()"><i class="fa-solid fa-arrow-up"></i></button>
+
+    <!-- Advanced Filter Bottom Sheet -->
+    <div class="overlay" id="overlay" onclick="toggleFilter()"></div>
+    <div id="filterDrawer">
+        <div class="sheet-handle"></div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h3 style="margin:0; font-size:18px; font-family:'Fredoka',sans-serif;">🔍 Advanced Filters</h3>
+            <button onclick="resetFilters()"
+                style="background:none; border:none; color:var(--accent); font-weight:800; font-size:12px; cursor:pointer;">Reset All</button>
+        </div>
 
         <div class="setup-label">Quick Jump (Start from Page)</div>
         <input type="number" id="jump-page" value="1" min="1" placeholder="e.g. 25">
@@ -661,76 +1341,134 @@
         <button onclick="applyFilters()" class="btn-primary" style="margin-top:20px;">Apply Filters</button>
     </div>
 
-    <!-- Studio Editor -->
+    <!-- CREATOR STUDIO -->
     <div id="studio">
-        <div
-            style="padding:15px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--surface-light);">
-            <i class="fa-solid fa-chevron-down" onclick="closeStudio()" style="cursor:pointer;"></i>
-            <span style="font-weight:900; letter-spacing:1px; font-size:14px;">CREATOR STUDIO</span>
-            <button onclick="exportImage()" id="expBtn"
-                style="background:var(--accent); border:none; color:white; padding:8px 18px; border-radius:8px; font-weight:800; font-size:12px; cursor:pointer;">EXPORT
-                HD</button>
+        <div class="studio-header">
+            <button class="icon-btn" onclick="closeStudio()" style="width:36px; height:36px;"><i class="fa-solid fa-chevron-down"></i></button>
+            <span class="studio-title">CREATOR STUDIO</span>
+            <div class="studio-actions">
+                <button class="icon-btn" style="width:36px; height:36px; color:var(--orange);" onclick="shareStudioImage()" id="shareImgBtn" title="Share Image">
+                    <i class="fa-solid fa-share-nodes"></i>
+                </button>
+                <button onclick="exportImage()" id="expBtn" class="btn-export">
+                    <i class="fa-solid fa-download"></i> HD
+                </button>
+            </div>
         </div>
 
         <div class="canvas-wrap">
             <div id="canvas">
+                <div id="canvas-bg-layer"></div>
+                <div id="canvas-overlay"></div>
+                <div id="canvas-quote-mark">“</div>
                 <div id="canvas-text" contenteditable="true">તમારો વિચાર...</div>
+                <div id="canvas-watermark">@QuoteVault</div>
             </div>
         </div>
 
-        <div class="studio-controls">
+        <div class="studio-controls no-scrollbar">
             <div class="c-tab-row">
-                <div class="c-tab active" onclick="switchPane('p-txt', this)">Text</div>
+                <div class="c-tab active" onclick="switchPane('p-tpl', this)">Templates</div>
+                <div class="c-tab" onclick="switchPane('p-txt', this)">Text</div>
                 <div class="c-tab" onclick="switchPane('p-bg', this)">Background</div>
-                <div class="c-tab" onclick="switchPane('p-lay', this)">Ratio</div>
+                <div class="c-tab" onclick="switchPane('p-lay', this)">Layout</div>
             </div>
 
-            <div id="p-txt" class="pane active">
-                <div class="scroll-row" id="font-list"></div>
+            <div id="p-tpl" class="pane active">
+                <div class="setup-label" style="margin-top:4px;">Colorful Presets</div>
+                <div class="scroll-row no-scrollbar" id="template-list"></div>
+                <div class="setup-label">Fun Stickers & Effects</div>
+                <div class="chip-row">
+                    <button class="mini-pill" id="btn-qmark" onclick="toggleQuoteMark(this)"><i class="fa-solid fa-quote-left"></i> Quote Mark</button>
+                    <button class="mini-pill" id="btn-shadow" onclick="toggleTextShadow(this)"><i class="fa-solid fa-wand-magic-sparkles"></i> Text Glow</button>
+                    <button class="mini-pill" id="btn-wmark" onclick="toggleWatermark(this)"><i class="fa-solid fa-signature"></i> Handle Tag</button>
+                </div>
+            </div>
+
+            <div id="p-txt" class="pane">
+                <div class="scroll-row no-scrollbar" id="font-list"></div>
                 <div class="setup-label">Color & Size</div>
                 <div class="dynamic-picker">
-                    <div class="picker-btn"><input type="color" value="#ffffff"
-                            oninput="updateStyle('color', this.value)"></div>
-                    <input type="range" min="12" max="80" value="24"
-                        oninput="updateStyle('fontSize', this.value + 'px')" style="flex:1">
+                    <div class="picker-btn"><input type="color" id="pick-txt-color" value="#ffffff" oninput="updateStyle('color', this.value)"></div>
+                    <input type="range" min="12" max="54" value="21" oninput="updateStyle('fontSize', this.value + 'px')" style="flex:1">
                 </div>
-                <div class="setup-label">Font Weight</div>
-                <input type="range" min="100" max="900" step="100" value="400"
-                    oninput="updateStyle('fontWeight', this.value)">
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                    <div>
+                        <div class="setup-label">Weight</div>
+                        <div class="dynamic-picker">
+                            <input type="range" min="300" max="900" step="100" value="600" oninput="updateStyle('fontWeight', this.value)" style="flex:1">
+                        </div>
+                    </div>
+                    <div>
+                        <div class="setup-label">Line Height</div>
+                        <div class="dynamic-picker">
+                            <input type="range" min="1.1" max="2.2" step="0.1" value="1.5" oninput="updateStyle('lineHeight', this.value)" style="flex:1">
+                        </div>
+                    </div>
+                </div>
+                <div class="setup-label">Alignment</div>
+                <div class="chip-row">
+                    <button class="mini-pill" onclick="setTextAlign('left', this)"><i class="fa-solid fa-align-left"></i> Left</button>
+                    <button class="mini-pill active" onclick="setTextAlign('center', this)"><i class="fa-solid fa-align-center"></i> Center</button>
+                    <button class="mini-pill" onclick="setTextAlign('right', this)"><i class="fa-solid fa-align-right"></i> Right</button>
+                </div>
             </div>
 
             <div id="p-bg" class="pane">
-                <div class="scroll-row">
+                <div class="scroll-row no-scrollbar">
                     <button class="month-pill active" id="mode-solid" onclick="setBgMode('solid')">Solid</button>
                     <button class="month-pill" id="mode-grad" onclick="setBgMode('grad')">Gradient</button>
-                    <button class="month-pill" onclick="document.getElementById('bg-up').click()">Gallery</button>
+                    <button class="month-pill" onclick="document.getElementById('bg-up').click()"><i class="fa-regular fa-image"></i> Gallery</button>
                     <input type="file" id="bg-up" hidden accept="image/*" onchange="uploadImage(this)">
                 </div>
                 <div id="ctrl-solid" class="dynamic-picker">
-                    <div class="picker-btn"><input type="color" id="pick-solid" value="#3b82f6" oninput="refreshBg()">
-                    </div>
-                    <div class="scroll-row" id="presets-s" style="flex:1; padding:0"></div>
+                    <div class="picker-btn"><input type="color" id="pick-solid" value="#ff595e" oninput="refreshBg()"></div>
+                    <div class="scroll-row no-scrollbar" id="presets-s" style="flex:1; padding:0"></div>
                 </div>
                 <div id="ctrl-grad" style="display:none">
                     <div class="dynamic-picker">
-                        <div class="picker-btn"><input type="color" id="pick-g1" value="#3b82f6" oninput="refreshBg()">
-                        </div>
-                        <div class="picker-btn"><input type="color" id="pick-g2" value="#8b5cf6" oninput="refreshBg()">
-                        </div>
-                        <input type="range" min="0" max="360" value="45" id="pick-ang" oninput="refreshBg()"
-                            style="flex:1">
+                        <div class="picker-btn"><input type="color" id="pick-g1" value="#ff595e" oninput="refreshBg()"></div>
+                        <div class="picker-btn"><input type="color" id="pick-g2" value="#8b5cf6" oninput="refreshBg()"></div>
+                        <input type="range" min="0" max="360" value="135" id="pick-ang" oninput="refreshBg()" style="flex:1">
                     </div>
-                    <div class="scroll-row" id="presets-g"></div>
+                    <div class="scroll-row no-scrollbar" id="presets-g"></div>
+                </div>
+                <div id="ctrl-img-fx" style="display:none; margin-top:10px;">
+                    <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                        <div>
+                            <div class="setup-label">Dimmer</div>
+                            <div class="dynamic-picker">
+                                <input type="range" min="0" max="0.85" step="0.05" value="0.35" id="img-dim" oninput="updateBgEffects()" style="flex:1">
+                            </div>
+                        </div>
+                        <div>
+                            <div class="setup-label">Blur</div>
+                            <div class="dynamic-picker">
+                                <input type="range" min="0" max="12" step="1" value="0" id="img-blur" oninput="updateBgEffects()" style="flex:1">
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
             <div id="p-lay" class="pane">
-                <div class="setup-label">Canvas Ratio</div>
-                <div class="scroll-row">
+                <div class="setup-label" style="margin-top:4px;">Canvas Ratio</div>
+                <div class="scroll-row no-scrollbar">
                     <button class="month-pill active" onclick="setRatio('1/1', this)">1:1 Post</button>
                     <button class="month-pill" onclick="setRatio('4/5', this)">4:5 Portrait</button>
                     <button class="month-pill" onclick="setRatio('9/16', this)">9:16 Story</button>
-                    <button class="month-pill" onclick="setRatio('16/9', this)">16:9 Landscape</button>
+                    <button class="month-pill" onclick="setRatio('16/9', this)">16:9 Wide</button>
+                </div>
+                <div class="setup-label">Inner Padding & Corner Radius</div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                    <div class="dynamic-picker">
+                        <i class="fa-solid fa-expand" style="color:var(--text-dim); font-size:12px;"></i>
+                        <input type="range" min="16" max="56" value="32" oninput="document.getElementById('canvas').style.padding = this.value + 'px'" style="flex:1">
+                    </div>
+                    <div class="dynamic-picker">
+                        <i class="fa-regular fa-square" style="color:var(--text-dim); font-size:12px;"></i>
+                        <input type="range" min="0" max="32" value="16" oninput="document.getElementById('canvas').style.borderRadius = this.value + 'px'" style="flex:1">
+                    </div>
                 </div>
             </div>
         </div>
@@ -738,60 +1476,139 @@
 
     <!-- Bottom Navigation -->
     <nav class="bottom-nav">
-        <a href="#" class="nav-item active" onclick="scrollToTop()"><i
-                class="fa-solid fa-quote-left"></i><span>Vault</span></a>
-        <a href="#" class="nav-item" onclick="toggleFilter()"><i
-                class="fa-solid fa-magnifying-glass"></i><span>Filter</span></a>
-        <a href="#" class="nav-item" onclick="openStudio('')"><i class="fa-solid fa-circle-plus"
-                style="font-size:26px; color:var(--accent)"></i><span>Create</span></a>
+        <div class="nav-item active" id="nav-vault" onclick="switchView('vault')">
+            <i class="fa-solid fa-house"></i><span>Vault</span>
+        </div>
+        <div class="nav-item" id="nav-saved" onclick="switchView('saved')">
+            <i class="fa-solid fa-star"></i><span>Saved</span>
+        </div>
+        <div class="nav-item" id="nav-filter" style="color:var(--purple);" onclick="toggleFilter()">
+            <i class="fa-solid fa-sliders"></i><span>Filter</span>
+        </div>
+        <div class="nav-item nav-create" onclick="openStudio('')">
+            <i class="fa-solid fa-paintbrush"></i><span>Create</span>
+        </div>
     </nav>
 
     <script>
-        let currentSheet = "", page = 1, isLoading = false, hasMore = true, bgMode = 'solid', selectedMonth = null;
-        
-        // In-memory data maps
+        let currentSheet = "";
+        let page = 1;
+        let isLoading = false;
+        let hasMore = true;
+        let bgMode = 'grad';
+        let selectedMonth = null;
+        let currentView = 'vault';
+
         window.quoteMap = new Map();
         window.urlMap = new Map();
         window.stateMap = new Map();
+        window.itemMap = new Map();
 
-        const fonts = ['Anek Gujarati', 'Baloo Bhai 2', 'Hind Vadodara', 'Mukta Vaani', 'Rasa', 'Farsan', 'Mogra', 'Shrikhand', 'Poppins', 'Bebas Neue', 'Montserrat', 'Kumar One', 'Laila', 'Kalam'];
-        const sColors = ['#000', '#fff', '#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#64748b'];
-        const gColors = [{ c1: '#ff512f', c2: '#dd2476' }, { c1: '#1CB5E0', c2: '#000851' }, { c1: '#00F260', c2: '#0575E6' }, { c1: '#8E2DE2', c2: '#4A00E0' }];
+        const SAVED_KEY = 'qv_saved_quotes_v1';
+        const PREFS_KEY = 'qv_prefs_v1';
 
-        function init() {
-            const fBox = document.getElementById('font-list');
-            fonts.forEach(f => {
-                const d = document.createElement('div'); d.className = 'font-card'; d.style.fontFamily = f; d.innerText = f;
-                d.onclick = () => { document.getElementById('canvas-text').style.fontFamily = f; };
-                fBox.appendChild(d);
-            });
+        const fonts = [
+            'Anek Gujarati', 'Baloo Bhai 2', 'Fredoka', 'Nunito', 'Hind Vadodara',
+            'Mukta Vaani', 'Rasa', 'Farsan', 'Mogra', 'Shrikhand',
+            'Poppins', 'Bebas Neue', 'Montserrat', 'Kumar One', 'Laila', 'Kalam'
+        ];
 
-            const sBox = document.getElementById('presets-s');
-            sColors.forEach(c => {
-                const d = document.createElement('div'); d.className = 'color-dot'; d.style.background = c;
-                d.onclick = () => { document.getElementById('pick-solid').value = c; refreshBg(); };
-                sBox.appendChild(d);
-            });
+        const sColors = ['#ff595e', '#ff924c', '#ffca3a', '#8ac926', '#1982c4', '#8b5cf6', '#ec4899', '#1e1b4b', '#ffffff'];
+        const gColors = [
+            { c1: '#ff595e', c2: '#ffca3a' },
+            { c1: '#00c6ff', c2: '#0072ff' },
+            { c1: '#f953c6', c2: '#b91d73' },
+            { c1: '#11998e', c2: '#38ef7d' },
+            { c1: '#8E2DE2', c2: '#4A00E0' },
+            { c1: '#ff9a9e', c2: '#fad0c4' }
+        ];
 
-            const gBox = document.getElementById('presets-g');
-            gColors.forEach(g => {
-                const d = document.createElement('div'); d.className = 'color-dot'; d.style.background = `linear-gradient(45deg, ${g.c1}, ${g.c2})`;
-                d.onclick = () => { document.getElementById('pick-g1').value = g.c1; document.getElementById('pick-g2').value = g.c2; refreshBg(); };
-                gBox.appendChild(d);
-            });
+        const studioTemplates = [
+            { name: 'Rainbow', bg: 'linear-gradient(135deg, #ff595e, #ffca3a, #38bdf8)', color: '#ffffff', qm: true },
+            { name: 'Cotton Candy', bg: 'linear-gradient(135deg, #f472b6, #a855f7)', color: '#ffffff', qm: false },
+            { name: 'Sunny Day', bg: 'linear-gradient(135deg, #fde047, #fb923c)', color: '#451a03', qm: true },
+            { name: 'Minty Pop', bg: 'linear-gradient(135deg, #34d399, #0ea5e9)', color: '#ffffff', qm: false },
+            { name: 'Space Berry', bg: 'linear-gradient(135deg, #312e81, #7c3aed)', color: '#fde047', qm: true },
+            { name: 'Toy Box', bg: '#fffbeb', color: '#1e1b4b', qm: true }
+        ];
 
-            loadSheets();
+        function showToast(msg, icon = 'fa-circle-check') {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.innerHTML = `<i class="fa-solid ${icon}" style="color:#ffca3a"></i> <span>${msg}</span>`;
+            toast.classList.add('show');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
         }
 
-        // Dropdown switch trigger
+        function savePreferences() {
+            const prefs = {
+                apiUrl: document.getElementById('api-url').value,
+                limit: document.getElementById('page-limit').value,
+                theme: document.getElementById('theme-select').value,
+                prefix: document.getElementById('prefix-name').value
+            };
+            localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+        }
+
+        function loadPreferences() {
+            try {
+                const raw = localStorage.getItem(PREFS_KEY);
+                if (!raw) return;
+                const prefs = JSON.parse(raw);
+                if (prefs.apiUrl) {
+                    const sel = document.getElementById('api-url');
+                    if ([...sel.options].some(o => o.value === prefs.apiUrl)) sel.value = prefs.apiUrl;
+                }
+                if (prefs.limit) document.getElementById('page-limit').value = prefs.limit;
+                if (prefs.theme !== undefined) {
+                    document.getElementById('theme-select').value = prefs.theme;
+                    document.body.className = prefs.theme;
+                }
+                if (prefs.prefix !== undefined) document.getElementById('prefix-name').value = prefs.prefix;
+            } catch (e) { }
+        }
+
+        function applyTheme(val) {
+            document.body.className = val;
+            savePreferences();
+        }
+
+        function toggleSetup() {
+            document.getElementById('setup-drawer').classList.toggle('open');
+        }
+
+        function saveAndSync() {
+            savePreferences();
+            toggleSetup();
+            loadSheets();
+            showToast('Workspace synced & saved');
+        }
+
         function onApiChange() {
+            savePreferences();
             currentSheet = "";
             page = 1;
             hasMore = true;
             document.getElementById('quotes-list').innerHTML = '';
-            document.getElementById('counter').innerText = '0 / 0';
+            document.getElementById('counter').innerHTML = '<span class="dot"></span> 0 / 0';
             loadSheets();
         }
+
+        function refreshFeed() {
+            if (currentView === 'saved') {
+                renderSavedQuotes();
+                showToast('Saved list refreshed');
+            } else if (!currentSheet) {
+                loadSheets();
+            } else {
+                page = 1;
+                hasMore = true;
+                loadData(false);
+                showToast('Feed refreshed');
+            }
+        }
+        window.refreshFeed = refreshFeed;
 
         async function loadSheets() {
             const api = document.getElementById('api-url').value;
@@ -799,21 +1616,26 @@
             loader.style.display = 'block';
             try {
                 const res = await fetch(api + '?action=sheets').then(r => r.json());
-                const box = document.getElementById('tabs'); box.innerHTML = '';
+                const box = document.getElementById('tabs');
+                box.innerHTML = '';
                 res.forEach((s, i) => {
-                    const btn = document.createElement('div'); btn.className = 'tab-pill'; btn.innerText = s;
-                    btn.onclick = () => { 
-                        currentSheet = s; 
-                        document.querySelectorAll('.tab-pill').forEach(b => b.classList.remove('active')); 
-                        btn.classList.add('active'); 
-                        applyFilters(); 
+                    const btn = document.createElement('div');
+                    btn.className = 'tab-pill';
+                    btn.innerText = s;
+                    btn.onclick = () => {
+                        currentSheet = s;
+                        document.querySelectorAll('.tab-pill').forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        if (currentView !== 'vault') switchView('vault');
+                        else applyFilters();
                     };
-                    box.appendChild(btn); 
+                    box.appendChild(btn);
                     if (i === 0) btn.click();
                 });
-                document.getElementById('setup-drawer').style.display = 'none';
-            } catch (e) { 
-                console.log("Check API Connection", e); 
+                document.getElementById('setup-drawer').classList.remove('open');
+            } catch (e) {
+                console.log("Check API Connection", e);
+                showToast('API connection failed', 'fa-triangle-exclamation');
             } finally {
                 loader.style.display = 'none';
             }
@@ -823,117 +1645,262 @@
             const cb = document.getElementById(checkboxId);
             const lbl = document.getElementById(labelId);
             lbl.classList.toggle('active-chip', cb.checked);
-            applyFilters();
+            if (currentView === 'vault') applyFilters();
         }
 
         async function loadData(append = false) {
-            if (!currentSheet || isLoading || (!hasMore && append)) return;
+            if (currentView === 'saved' || !currentSheet || isLoading || (!hasMore && append)) return;
             isLoading = true;
+            document.getElementById('loader').style.display = 'block';
+            document.getElementById('load-more-wrap').style.display = 'none';
+
             const api = document.getElementById('api-url').value;
-            const limit = document.getElementById('page-limit').value || 12;
+            const limit = parseInt(document.getElementById('page-limit').value) || 24;
             const prefix = document.getElementById('prefix-name').value;
-            const search = document.getElementById('search-input').value;
+            const search = document.getElementById('search-input').value.trim();
             const from = document.getElementById('date-from').value;
             const to = document.getElementById('date-to').value;
 
             const hideDone = document.getElementById('hide-updated').checked;
             const hideDel = document.getElementById('hide-deleted').checked;
 
-            let url = `${api}?sheet=${currentSheet}&page=${page}&limit=${limit}`;
+            let url = `${api}?sheet=${encodeURIComponent(currentSheet)}&page=${page}&limit=${limit}`;
             if (search) url += `&contains=${encodeURIComponent(search)}`;
             if (selectedMonth) url += `&month=${selectedMonth}`;
             if (from && to) url += `&from=${from}&to=${to}`;
-            
-            // Tell backend API to also return removed rows so client can show them when unchecked
             if (!hideDel) url += `&includeRemoved=1`;
 
             try {
                 const res = await fetch(url).then(r => r.json());
                 const data = res.data || [];
-                
+
                 const container = document.getElementById('quotes-list');
                 if (!append) {
                     container.innerHTML = '';
                     window.quoteMap.clear();
                     window.urlMap.clear();
                     window.stateMap.clear();
+                    window.itemMap.clear();
                 }
 
-                let renderedCount = 0;
+                const savedMap = getSavedMap();
 
-                data.forEach(r => {
-                    let text = r.content || r.quote || "";
-                    if (prefix) text += `\n\n${prefix}`;
-                    
-                    const rowNum = r._rowNumber;
+                data.forEach((r, idx) => {
+                    let rawText = r.content || r.quote || "";
+                    let text = prefix ? `${rawText}\n\n${prefix}` : rawText;
+
+                    const rowNum = r._rowNumber ?? (page * 1000 + idx);
                     const isDone = String(r.xupdate || '').trim().toUpperCase() === 'DONE';
                     const isRemoved = String(r.Remove || r.remove || '').trim().toLowerCase() === 'remove';
+                    const itemKey = getQuoteKey(r.tweetURL, rowNum, rawText);
 
-                    // CACHE DATA IN MEMORY
                     window.quoteMap.set(rowNum, text);
                     window.urlMap.set(rowNum, r.tweetURL || '');
                     window.stateMap.set(rowNum, { isDone, isRemoved });
+                    window.itemMap.set(rowNum, {
+                        key: itemKey,
+                        text: rawText,
+                        datetime: r.datetime,
+                        likes: r.likes || 0,
+                        views: r.views || 0,
+                        tweetURL: r.tweetURL || '',
+                        sheet: currentSheet
+                    });
 
-                    // CHECK FILTER CONDITIONS
                     if (hideDone && isDone) return;
                     if (hideDel && isRemoved) return;
 
-                    renderedCount++;
-
-                    const dateVal = r.datetime ? new Date(r.datetime).toLocaleDateString('en-GB', {day: '2-digit', month: 'short', year: 'numeric'}) : 'N/A';
-                    const likesVal = r.likes || 0;
-                    const viewsVal = r.views || 0;
-
-                    // STATUS BADGES & BUTTON COLOR STATES
-                    let badgeHtml = '';
-                    let cardClasses = 'quote-card';
-                    if (isDone) {
-                        badgeHtml += '<span class="status-badge badge-done">Done</span>';
-                        cardClasses += ' is-done-card';
-                    }
-                    if (isRemoved) {
-                        badgeHtml += '<span class="status-badge badge-del">Deleted</span>';
-                        cardClasses += ' is-del-card';
-                    }
-
-                    const doneBtnStyle = isDone ? 'btn-state-done' : '';
-                    const delBtnStyle = isRemoved ? 'btn-state-del' : '';
-
-                    const card = document.createElement('div'); 
-                    card.className = cardClasses;
-                    card.id = `card-row-${rowNum}`;
-
-                    card.innerHTML = `
-                        <div class="quote-meta">
-                            <div class="meta-item"><i class="fa-regular fa-calendar"></i> ${dateVal}</div>
-                            <div class="meta-group">
-                                ${badgeHtml}
-                                <div class="meta-item"><i class="fa-regular fa-heart"></i> ${likesVal}</div>
-                                <div class="meta-item"><i class="fa-regular fa-eye"></i> ${viewsVal}</div>
-                            </div>
-                        </div>
-                        <div class="quote-content">${text}</div>
-                        <div class="action-row">
-                            <button class="action-btn" onclick="copyQ(this, ${rowNum})"><i class="fa-solid fa-copy"></i>Copy</button>
-                            <button class="action-btn" onclick="openStudio(${rowNum})"><i class="fa-solid fa-palette"></i>Post</button>
-                            <button class="action-btn ${doneBtnStyle}" id="btn-done-${rowNum}" onclick="toggleState(this, ${rowNum}, 'xupdate', 'DONE')"><i class="fa-solid fa-check"></i>Done</button>
-                            <button class="action-btn ${delBtnStyle}" id="btn-del-${rowNum}" onclick="toggleState(this, ${rowNum}, 'Remove', 'remove')"><i class="fa-solid fa-trash"></i>Del</button>
-                        </div>`;
+                    const card = buildQuoteCard({
+                        rowNum,
+                        text,
+                        datetime: r.datetime,
+                        likes: r.likes || 0,
+                        views: r.views || 0,
+                        isDone,
+                        isRemoved,
+                        isSaved: !!savedMap[itemKey],
+                        isSavedView: false
+                    });
                     container.appendChild(card);
                 });
 
-                document.getElementById('counter').innerText = `${document.querySelectorAll('.quote-card').length} / ${res.total || '...'}`;
+                const visibleCount = document.querySelectorAll('.quote-card').length;
+                document.getElementById('counter').innerHTML = `<span class="dot"></span> ${visibleCount} / ${res.total || visibleCount}`;
+
+                if (visibleCount === 0 && !append) {
+                    container.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fa-regular fa-face-smile-beam"></i>
+                            <h4>No Quotes Found</h4>
+                            <p>Try clearing search keywords or resetting filters!</p>
+                            <button class="btn-primary" style="width:auto; padding:10px 22px; margin:0 auto;" onclick="resetFilters()">Reset Filters</button>
+                        </div>`;
+                }
+
                 hasMore = data.length >= limit;
                 page++;
-            } finally { 
-                isLoading = false; 
-                document.getElementById('loader').style.display = hasMore ? 'block' : 'none'; 
+            } catch (e) {
+                showToast('Failed to load quotes', 'fa-triangle-exclamation');
+            } finally {
+                isLoading = false;
+                document.getElementById('loader').style.display = 'none';
+                document.getElementById('load-more-wrap').style.display = hasMore ? 'block' : 'none';
             }
         }
 
-        // ==========================================
-        //       INSTANT ACTION TOGGLER & SYNC
-        // ==========================================
+        function buildQuoteCard({ rowNum, text, datetime, likes, views, isDone, isRemoved, isSaved, isSavedView, savedKey }) {
+            const dateVal = datetime ? new Date(datetime).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : 'N/A';
+
+            let badgeHtml = '';
+            let cardClasses = 'quote-card';
+            if (isDone) {
+                badgeHtml += '<span class="status-badge badge-done">Done</span>';
+                cardClasses += ' is-done-card';
+            }
+            if (isRemoved) {
+                badgeHtml += '<span class="status-badge badge-del">Deleted</span>';
+                cardClasses += ' is-del-card';
+            }
+
+            const doneBtnStyle = isDone ? 'btn-state-done' : 'btn-done-def';
+            const delBtnStyle = isRemoved ? 'btn-state-del' : 'btn-del-def';
+
+            const card = document.createElement('div');
+            card.className = cardClasses;
+            card.id = isSavedView ? `saved-card-${savedKey}` : `card-row-${rowNum}`;
+
+            const safeKeyArg = isSavedView ? `'${savedKey}'` : rowNum;
+
+            card.innerHTML = `
+                <div class="quote-meta">
+                    <div class="meta-item"><i class="fa-regular fa-calendar"></i> ${dateVal}</div>
+                    <div class="meta-group">
+                        ${badgeHtml}
+                        <div class="meta-item"><i class="fa-regular fa-heart"></i> ${likes}</div>
+                        <div class="meta-item"><i class="fa-regular fa-eye"></i> ${views}</div>
+                        <button class="bookmark-btn ${isSaved ? 'saved' : ''}" onclick="${isSavedView ? `removeSavedItem('${savedKey}')` : `toggleBookmark(this, ${rowNum})`}" title="Save Quote">
+                            <i class="${isSaved ? 'fa-solid' : 'fa-regular'} fa-star"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="quote-content"></div>
+                <div class="action-row" style="${isSavedView ? 'grid-template-columns: repeat(3, 1fr);' : ''}">
+                    <button class="action-btn btn-copy" onclick="copyQ(this, ${safeKeyArg})"><i class="fa-solid fa-copy"></i>Copy</button>
+                    <button class="action-btn btn-studio" onclick="openStudio(${safeKeyArg})"><i class="fa-solid fa-palette"></i>Studio</button>
+                    <button class="action-btn btn-share" onclick="shareQ(${safeKeyArg})"><i class="fa-solid fa-share-nodes"></i>Share</button>
+                    ${!isSavedView ? `
+                    <button class="action-btn ${doneBtnStyle}" id="btn-done-${rowNum}" onclick="toggleState(this, ${rowNum}, 'xupdate', 'DONE')"><i class="fa-solid fa-check"></i>Done</button>
+                    <button class="action-btn ${delBtnStyle}" id="btn-del-${rowNum}" onclick="toggleState(this, ${rowNum}, 'Remove', 'remove')"><i class="fa-solid fa-trash"></i>Del</button>
+                    ` : ''}
+                </div>`;
+            card.querySelector('.quote-content').textContent = text;
+            return card;
+        }
+
+        function getQuoteKey(tweetURL, rowNum, text) {
+            const base = tweetURL || `${currentSheet}_${rowNum}_${(text || '').slice(0, 24)}`;
+            return btoa(unescape(encodeURIComponent(base))).replace(/[^a-zA-Z0-9]/g, '').slice(0, 24);
+        }
+
+        function getSavedMap() {
+            try { return JSON.parse(localStorage.getItem(SAVED_KEY) || '{}'); }
+            catch (e) { return {}; }
+        }
+
+        function updateSavedCounter() {
+            const count = Object.keys(getSavedMap()).length;
+            document.getElementById('saved-chip-txt').innerText = `Saved (${count})`;
+        }
+
+        function toggleBookmark(btn, rowNum) {
+            const item = window.itemMap.get(rowNum);
+            if (!item) return;
+            const saved = getSavedMap();
+            const icon = btn.querySelector('i');
+            if (saved[item.key]) {
+                delete saved[item.key];
+                btn.classList.remove('saved');
+                icon.className = 'fa-regular fa-star';
+                showToast('Removed from Saved');
+            } else {
+                saved[item.key] = item;
+                btn.classList.add('saved');
+                icon.className = 'fa-solid fa-star';
+                showToast('Starred to Favorites!');
+            }
+            localStorage.setItem(SAVED_KEY, JSON.stringify(saved));
+            updateSavedCounter();
+        }
+
+        function removeSavedItem(key) {
+            const saved = getSavedMap();
+            delete saved[key];
+            localStorage.setItem(SAVED_KEY, JSON.stringify(saved));
+            updateSavedCounter();
+            renderSavedQuotes();
+            showToast('Removed from Saved');
+        }
+
+        function switchView(view) {
+            currentView = view;
+            document.getElementById('nav-vault').classList.toggle('active', view === 'vault');
+            document.getElementById('nav-saved').classList.toggle('active', view === 'saved');
+            document.getElementById('saved-count-chip').classList.toggle('active-chip', view === 'saved');
+
+            if (view === 'saved') {
+                document.getElementById('load-more-wrap').style.display = 'none';
+                renderSavedQuotes();
+            } else {
+                page = 1;
+                hasMore = true;
+                loadData(false);
+            }
+            scrollToTop();
+        }
+
+        function renderSavedQuotes() {
+            const container = document.getElementById('quotes-list');
+            container.innerHTML = '';
+            const saved = getSavedMap();
+            const prefix = document.getElementById('prefix-name').value;
+            const search = document.getElementById('search-input').value.trim().toLowerCase();
+
+            let items = Object.entries(saved);
+            if (search) {
+                items = items.filter(([, item]) => (item.text || '').toLowerCase().includes(search));
+            }
+
+            document.getElementById('counter').innerHTML = `<span class="dot"></span> ${items.length} Saved`;
+
+            if (items.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fa-solid fa-star"></i>
+                        <h4>No Starred Quotes Yet</h4>
+                        <p>Tap the star icon on any colorful card to save your favorites here!</p>
+                        <button class="btn-primary" style="width:auto; padding:10px 22px; margin:0 auto;" onclick="switchView('vault')">Browse Vault</button>
+                    </div>`;
+                return;
+            }
+
+            items.reverse().forEach(([key, item]) => {
+                const fullText = prefix ? `${item.text}\n\n${prefix}` : item.text;
+                window.quoteMap.set(key, fullText);
+                const card = buildQuoteCard({
+                    rowNum: key,
+                    text: fullText,
+                    datetime: item.datetime,
+                    likes: item.likes,
+                    views: item.views,
+                    isDone: false,
+                    isRemoved: false,
+                    isSaved: true,
+                    isSavedView: true,
+                    savedKey: key
+                });
+                container.appendChild(card);
+            });
+        }
 
         async function toggleState(btn, rowNumber, col, targetVal) {
             const apiUrl = document.getElementById('api-url').value;
@@ -942,11 +1909,8 @@
 
             const isDoneAction = col === 'xupdate';
             const isCurrentlyActive = isDoneAction ? currentState.isDone : currentState.isRemoved;
-
-            // Toggle value: if already active, toggle OFF (empty ""); else set targetVal
             const sendVal = isCurrentlyActive ? "" : targetVal;
 
-            // Visual feedback
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
 
             try {
@@ -963,7 +1927,6 @@
                     })
                 });
 
-                // Update memory cache
                 if (isDoneAction) currentState.isDone = !isCurrentlyActive;
                 else currentState.isRemoved = !isCurrentlyActive;
                 window.stateMap.set(rowNumber, currentState);
@@ -972,59 +1935,132 @@
                 const hideDel = document.getElementById('hide-deleted').checked;
                 const card = document.getElementById(`card-row-${rowNumber}`);
 
-                // If checkbox is checked to HIDE, fade and hide card immediately
-                if ((isDoneAction && hideDone && currentState.isDone) || 
+                showToast(isDoneAction
+                    ? (currentState.isDone ? 'Marked as Done!' : 'Unmarked Done')
+                    : (currentState.isRemoved ? 'Moved to Deleted' : 'Restored quote'));
+
+                if ((isDoneAction && hideDone && currentState.isDone) ||
                     (!isDoneAction && hideDel && currentState.isRemoved)) {
                     if (card) {
-                        card.style.transition = 'all 0.3s ease';
                         card.style.opacity = '0';
                         card.style.transform = 'scale(0.95)';
-                        setTimeout(() => card.remove(), 300);
+                        setTimeout(() => card.remove(), 260);
                     }
                 } else {
-                    // Checkbox is unchecked: switch button color state immediately
                     if (isDoneAction) {
-                        btn.className = currentState.isDone ? 'action-btn btn-state-done' : 'action-btn';
+                        btn.className = currentState.isDone ? 'action-btn btn-state-done' : 'action-btn btn-done-def';
                         btn.innerHTML = '<i class="fa-solid fa-check"></i>Done';
                     } else {
-                        btn.className = currentState.isRemoved ? 'action-btn btn-state-del' : 'action-btn';
+                        btn.className = currentState.isRemoved ? 'action-btn btn-state-del' : 'action-btn btn-del-def';
                         btn.innerHTML = '<i class="fa-solid fa-trash"></i>Del';
                     }
                 }
             } catch (err) {
                 console.error("Action failed:", err);
                 btn.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+                showToast('Update failed', 'fa-triangle-exclamation');
             }
         }
 
-        function copyQ(btn, rowNum) {
-            const txt = window.quoteMap.get(rowNum) || '';
-            navigator.clipboard.writeText(txt);
+        function copyQ(btn, key) {
+            const txt = window.quoteMap.get(key) || '';
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(txt).catch(() => fallbackCopy(txt));
+            } else {
+                fallbackCopy(txt);
+            }
             const old = btn.innerHTML;
-            btn.innerHTML = '<i class="fa-solid fa-check" style="color:var(--accent);"></i>Done';
-            setTimeout(() => btn.innerHTML = old, 1500);
+            btn.innerHTML = '<i class="fa-solid fa-check"></i>Copied';
+            showToast('Copied to clipboard!');
+            setTimeout(() => btn.innerHTML = old, 1400);
         }
 
-        // ==========================================
-        //            STUDIO WORKFLOW
-        // ==========================================
+        function fallbackCopy(txt) {
+            const ta = document.createElement('textarea');
+            ta.value = txt;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+        }
+
+        async function shareQ(key) {
+            const txt = window.quoteMap.get(key) || '';
+            if (navigator.share) {
+                try {
+                    await navigator.share({ text: txt });
+                } catch (e) { }
+            } else {
+                if (navigator.clipboard) navigator.clipboard.writeText(txt);
+                showToast('Quote copied for sharing');
+            }
+        }
 
         function openStudio(rowNumOrText) {
             document.getElementById('studio').style.display = 'flex';
             const prefix = document.getElementById('prefix-name').value;
             let text = "";
-            if (typeof rowNumOrText === 'number') {
+            if (typeof rowNumOrText === 'number' || window.quoteMap.has(rowNumOrText)) {
                 text = window.quoteMap.get(rowNumOrText) || "";
             } else {
                 text = rowNumOrText || "";
             }
             document.getElementById('canvas-text').innerText = text || (prefix ? `તમારો વિચાર...\n\n${prefix}` : "તમારો વિચાર...");
+            if (prefix) document.getElementById('canvas-watermark').innerText = prefix;
             document.body.style.overflow = 'hidden';
         }
 
-        function closeStudio() { 
-            document.getElementById('studio').style.display = 'none'; 
-            document.body.style.overflow = 'auto'; 
+        function closeStudio() {
+            document.getElementById('studio').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        function applyStudioTemplate(t) {
+            const cv = document.getElementById('canvas');
+            const bgLayer = document.getElementById('canvas-bg-layer');
+            const txt = document.getElementById('canvas-text');
+            const qm = document.getElementById('canvas-quote-mark');
+
+            bgLayer.style.backgroundImage = 'none';
+            document.getElementById('ctrl-img-fx').style.display = 'none';
+            document.getElementById('canvas-overlay').style.background = 'rgba(0,0,0,0)';
+
+            cv.style.background = t.bg;
+            txt.style.color = t.color;
+            document.getElementById('pick-txt-color').value = t.color;
+
+            qm.style.display = t.qm ? 'block' : 'none';
+            qm.style.color = t.color;
+            qm.style.opacity = '0.55';
+            document.getElementById('btn-qmark').classList.toggle('active', t.qm);
+            showToast(`Applied ${t.name} theme!`);
+        }
+
+        function toggleQuoteMark(btn) {
+            const qm = document.getElementById('canvas-quote-mark');
+            const show = qm.style.display !== 'block';
+            qm.style.display = show ? 'block' : 'none';
+            btn.classList.toggle('active', show);
+        }
+
+        function toggleTextShadow(btn) {
+            const txt = document.getElementById('canvas-text');
+            const active = btn.classList.toggle('active');
+            txt.style.textShadow = active ? '0 4px 20px rgba(0,0,0,0.85), 0 0 18px rgba(255,255,255,0.35)' : '0 2px 12px rgba(0,0,0,0.35)';
+        }
+
+        function toggleWatermark(btn) {
+            const wm = document.getElementById('canvas-watermark');
+            const active = btn.classList.toggle('active');
+            const prefix = document.getElementById('prefix-name').value;
+            if (prefix) wm.innerText = prefix;
+            wm.style.display = active ? 'block' : 'none';
+        }
+
+        function setTextAlign(align, btn) {
+            document.getElementById('canvas-text').style.textAlign = align;
+            btn.parentElement.querySelectorAll('.mini-pill').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
         }
 
         function setBgMode(mode) {
@@ -1037,112 +2073,254 @@
         }
 
         function refreshBg() {
-            const cv = document.getElementById('canvas'); 
-            cv.style.backgroundImage = 'none';
-            if (bgMode === 'solid') { 
-                cv.style.background = document.getElementById('pick-solid').value; 
+            const cv = document.getElementById('canvas');
+            document.getElementById('canvas-bg-layer').style.backgroundImage = 'none';
+            document.getElementById('ctrl-img-fx').style.display = 'none';
+            document.getElementById('canvas-overlay').style.background = 'rgba(0,0,0,0)';
+
+            if (bgMode === 'solid') {
+                cv.style.background = document.getElementById('pick-solid').value;
             } else {
-                const c1 = document.getElementById('pick-g1').value, c2 = document.getElementById('pick-g2').value, ang = document.getElementById('pick-ang').value;
+                const c1 = document.getElementById('pick-g1').value;
+                const c2 = document.getElementById('pick-g2').value;
+                const ang = document.getElementById('pick-ang').value;
                 cv.style.background = `linear-gradient(${ang}deg, ${c1}, ${c2})`;
             }
         }
 
         function uploadImage(input) {
-            const reader = new FileReader(); 
+            if (!input.files || !input.files[0]) return;
+            const reader = new FileReader();
             reader.onload = (e) => {
-                document.getElementById('canvas').style.backgroundImage = `url('${e.target.result}')`;
-            }; 
+                document.getElementById('canvas-bg-layer').style.backgroundImage = `url('${e.target.result}')`;
+                document.getElementById('ctrl-img-fx').style.display = 'block';
+                updateBgEffects();
+                showToast('Background image loaded!');
+            };
             reader.readAsDataURL(input.files[0]);
+            input.value = '';
+        }
+
+        function updateBgEffects() {
+            const dim = document.getElementById('img-dim').value;
+            const blur = document.getElementById('img-blur').value;
+            document.getElementById('canvas-overlay').style.background = `rgba(0, 0, 0, ${dim})`;
+            document.getElementById('canvas-bg-layer').style.filter = `blur(${blur}px)`;
         }
 
         async function exportImage() {
-            const btn = document.getElementById('expBtn'); 
-            btn.innerText = "Scaling...";
-            const canvas = await html2canvas(document.getElementById('canvas'), { scale: 4, useCORS: true });
-            const link = document.createElement('a'); 
-            link.download = `QuoteVault_${Date.now()}.png`;
-            link.href = canvas.toDataURL("image/png"); 
-            link.click(); 
-            btn.innerText = "EXPORT HD";
+            const btn = document.getElementById('expBtn');
+            const oldHtml = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+            try {
+                const canvas = await html2canvas(document.getElementById('canvas'), {
+                    scale: 4,
+                    useCORS: true,
+                    scrollX: 0,
+                    scrollY: 0,
+                    backgroundColor: null
+                });
+                const link = document.createElement('a');
+                link.download = `QuoteVault_${Date.now()}.png`;
+                link.href = canvas.toDataURL("image/png");
+                link.click();
+                showToast('HD image exported!');
+            } finally {
+                btn.innerHTML = oldHtml;
+            }
         }
 
-        // ==========================================
-        //          FILTERS & PAGINATION
-        // ==========================================
+        async function shareStudioImage() {
+            const btn = document.getElementById('shareImgBtn');
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+            try {
+                const canvas = await html2canvas(document.getElementById('canvas'), {
+                    scale: 3,
+                    useCORS: true,
+                    scrollX: 0,
+                    scrollY: 0,
+                    backgroundColor: null
+                });
+                canvas.toBlob(async (blob) => {
+                    const file = new File([blob], `QuoteVault_${Date.now()}.png`, { type: 'image/png' });
+                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                        await navigator.share({ files: [file], title: 'QuoteVault Post' });
+                    } else {
+                        exportImage();
+                    }
+                });
+            } catch (e) {
+                exportImage();
+            } finally {
+                btn.innerHTML = '<i class="fa-solid fa-share-nodes"></i>';
+            }
+        }
+
+        function onQuickSearch() {
+            const val = document.getElementById('search-input').value;
+            document.getElementById('search-clear').style.display = val ? 'flex' : 'none';
+            debounceFilter();
+        }
+
+        function clearQuickSearch() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('search-clear').style.display = 'none';
+            applyFilters();
+        }
+
+        function updateFilterIndicator() {
+            const jump = parseInt(document.getElementById('jump-page').value) || 1;
+            const from = document.getElementById('date-from').value;
+            const to = document.getElementById('date-to').value;
+            const hasActive = selectedMonth !== null || jump > 1 || (from && to);
+            document.getElementById('filter-dot').style.display = hasActive ? 'block' : 'none';
+        }
 
         function setMonth(m, el) {
-            document.querySelectorAll('.month-pill').forEach(b => b.classList.remove('active'));
-            if (selectedMonth === m) { 
-                selectedMonth = null; 
-            } else { 
-                selectedMonth = m; 
-                el.classList.add('active'); 
+            document.querySelectorAll('#filterDrawer .month-pill').forEach(b => b.classList.remove('active'));
+            if (selectedMonth === m) {
+                selectedMonth = null;
+            } else {
+                selectedMonth = m;
+                el.classList.add('active');
             }
         }
 
         function applyFilters() {
-            const jumpTo = parseInt(document.getElementById('jump-page').value) || 1;
-            page = jumpTo;
-            hasMore = true;
-            loadData(false);
+            updateFilterIndicator();
+            if (currentView === 'saved') {
+                renderSavedQuotes();
+            } else {
+                const jumpTo = parseInt(document.getElementById('jump-page').value) || 1;
+                page = jumpTo;
+                hasMore = true;
+                loadData(false);
+            }
             document.getElementById('filterDrawer').classList.remove('open');
             document.getElementById('overlay').style.display = 'none';
         }
 
         function resetFilters() {
             document.getElementById('search-input').value = '';
+            document.getElementById('search-clear').style.display = 'none';
             document.getElementById('date-from').value = '';
             document.getElementById('date-to').value = '';
             document.getElementById('jump-page').value = '1';
             selectedMonth = null;
-            document.querySelectorAll('.month-pill').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('#filterDrawer .month-pill').forEach(b => b.classList.remove('active'));
             applyFilters();
+            showToast('Filters reset');
         }
 
-        function debounceFilter() { 
-            clearTimeout(window.dt); 
-            window.dt = setTimeout(applyFilters, 500); 
+        function debounceFilter() {
+            clearTimeout(window.dt);
+            window.dt = setTimeout(applyFilters, 420);
         }
 
         function toggleFilter() {
-            const d = document.getElementById('filterDrawer'), o = document.getElementById('overlay');
-            const isOpen = d.classList.toggle('open'); 
+            const d = document.getElementById('filterDrawer');
+            const o = document.getElementById('overlay');
+            const isOpen = d.classList.toggle('open');
             o.style.display = isOpen ? 'block' : 'none';
         }
 
         function switchPane(id, btn) {
             document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
             document.querySelectorAll('.c-tab').forEach(t => t.classList.remove('active'));
-            document.getElementById(id).classList.add('active'); 
+            document.getElementById(id).classList.add('active');
             btn.classList.add('active');
         }
 
-        function updateStyle(p, v) { 
-            document.getElementById('canvas-text').style[p] = v; 
+        function updateStyle(p, v) {
+            document.getElementById('canvas-text').style[p] = v;
         }
 
         function setRatio(r, b) {
-            document.getElementById('canvas').style.aspectRatio = r;
+            const cv = document.getElementById('canvas');
+            cv.style.aspectRatio = r;
+            if (r === '9/16') cv.style.width = '185px';
+            else if (r === '4/5') cv.style.width = '250px';
+            else if (r === '16/9') cv.style.width = '330px';
+            else cv.style.width = '310px';
+
             document.querySelectorAll('#p-lay .month-pill').forEach(btn => btn.classList.remove('active'));
             b.classList.add('active');
         }
 
-        function toggleElement(id) { 
-            const e = document.getElementById(id); 
-            e.style.display = e.style.display === 'none' ? 'block' : 'none'; 
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        function scrollToTop() { 
-            window.scrollTo({ top: 0, behavior: 'smooth' }); 
+        function init() {
+            loadPreferences();
+            updateSavedCounter();
+
+            const refreshBtn = document.getElementById('refreshBtn');
+            if (refreshBtn) refreshBtn.addEventListener('click', refreshFeed);
+
+            const tplBox = document.getElementById('template-list');
+            studioTemplates.forEach(t => {
+                const el = document.createElement('div');
+                el.className = 'template-card';
+                el.style.background = t.bg;
+                el.style.color = t.color;
+                el.innerText = t.name;
+                el.onclick = () => applyStudioTemplate(t);
+                tplBox.appendChild(el);
+            });
+
+            const fBox = document.getElementById('font-list');
+            fonts.forEach((f, idx) => {
+                const d = document.createElement('div');
+                d.className = 'font-card' + (idx === 0 ? ' active' : '');
+                d.style.fontFamily = f;
+                d.innerText = f;
+                d.onclick = () => {
+                    document.getElementById('canvas-text').style.fontFamily = f;
+                    document.querySelectorAll('#font-list .font-card').forEach(c => c.classList.remove('active'));
+                    d.classList.add('active');
+                };
+                fBox.appendChild(d);
+            });
+
+            const sBox = document.getElementById('presets-s');
+            sColors.forEach(c => {
+                const d = document.createElement('div');
+                d.className = 'color-dot';
+                d.style.background = c;
+                d.onclick = () => {
+                    document.getElementById('pick-solid').value = c;
+                    refreshBg();
+                };
+                sBox.appendChild(d);
+            });
+
+            const gBox = document.getElementById('presets-g');
+            gColors.forEach(g => {
+                const d = document.createElement('div');
+                d.className = 'color-dot';
+                d.style.background = `linear-gradient(135deg, ${g.c1}, ${g.c2})`;
+                d.onclick = () => {
+                    document.getElementById('pick-g1').value = g.c1;
+                    document.getElementById('pick-g2').value = g.c2;
+                    refreshBg();
+                };
+                gBox.appendChild(d);
+            });
+
+            loadSheets();
         }
 
-        window.onscroll = () => { 
-            if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 800) {
+        window.onscroll = () => {
+            const topBtn = document.getElementById('scrollTopBtn');
+            if (topBtn) topBtn.style.display = window.scrollY > 400 ? 'flex' : 'none';
+
+            if (currentView === 'vault' && (window.innerHeight + window.scrollY) >= document.body.offsetHeight - 700) {
                 loadData(true);
             }
         };
 
-        window.onload = init;
+        window.addEventListener('DOMContentLoaded', init);
     </script>
 </body>
 
