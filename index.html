@@ -16,7 +16,6 @@
 
     <style>
         :root {
-            /* Default: Kids Rainbow Playful Theme */
             --bg: #fffaf0;
             --bg-pattern: radial-gradient(circle at 12% 18%, rgba(255, 107, 107, 0.12) 0%, transparent 28%),
                           radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.14) 0%, transparent 30%),
@@ -41,7 +40,6 @@
             --pink: #ec4899;
             --glass: rgba(255, 255, 255, 0.88);
             --card-shadow: 0 8px 0 rgba(15, 23, 42, 0.06), 0 12px 24px rgba(15, 23, 42, 0.06);
-            --is-light: 1;
         }
 
         body.theme-candy {
@@ -75,7 +73,6 @@
             --text-dim: #9ca3af;
             --glass: rgba(12, 12, 15, 0.85);
             --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-            --is-light: 0;
         }
 
         body.theme-ocean {
@@ -92,7 +89,6 @@
             --text-dim: #94a3b8;
             --glass: rgba(9, 16, 31, 0.88);
             --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-            --is-light: 0;
         }
 
         body.theme-emerald {
@@ -109,7 +105,6 @@
             --text-dim: #a7f3d0;
             --glass: rgba(4, 18, 13, 0.88);
             --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-            --is-light: 0;
         }
 
         * {
@@ -231,7 +226,8 @@
         .logo-wrap {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
+            flex-wrap: wrap;
         }
 
         .logo {
@@ -266,6 +262,18 @@
             height: 7px;
             border-radius: 50%;
             background: #ffffff;
+        }
+
+        .admin-badge {
+            display: none;
+            font-size: 10px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            color: #ffffff;
+            padding: 3px 9px;
+            border-radius: 99px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
 
         .header-actions {
@@ -464,7 +472,6 @@
             overflow: hidden;
         }
 
-        /* Playful Multicolor Card Cycling on Light Kids Themes */
         body:not(.theme-dark):not(.theme-ocean):not(.theme-emerald) .quote-card:nth-child(5n+1) {
             background: linear-gradient(165deg, #ffffff 0%, #eff6ff 100%);
             border-color: #7dd3fc;
@@ -622,7 +629,6 @@
             border-bottom-width: 2px;
         }
 
-        /* Individual Kids Rainbow Colors on Action Buttons */
         .btn-copy { border-color: #bae6fd; color: #0284c7; }
         .btn-studio { border-color: #ddd6fe; color: #7c3aed; }
         .btn-share { border-color: #fed7aa; color: #ea580c; }
@@ -1189,6 +1195,7 @@
             <div class="logo-wrap">
                 <div class="logo"><i class="fa-solid fa-wand-sparkles" style="color:#ff595e"></i> QuoteVault.</div>
                 <div id="counter" class="counter-badge"><span class="dot"></span> 0 / 0</div>
+                <span id="admin-badge" class="admin-badge">Admin</span>
             </div>
             <div class="header-actions">
                 <button id="refreshBtn" class="icon-btn" style="color:var(--blue);" title="Refresh"><i class="fa-solid fa-rotate"></i></button>
@@ -1499,6 +1506,9 @@
         let selectedMonth = null;
         let currentView = 'vault';
 
+        // Admin role check from URL (?role=admin)
+        const isAdmin = (new URLSearchParams(window.location.search).get('role') || '').toLowerCase() === 'admin';
+
         window.quoteMap = new Map();
         window.urlMap = new Map();
         window.stateMap = new Map();
@@ -1668,7 +1678,7 @@
             if (search) url += `&contains=${encodeURIComponent(search)}`;
             if (selectedMonth) url += `&month=${selectedMonth}`;
             if (from && to) url += `&from=${from}&to=${to}`;
-            if (!hideDel) url += `&includeRemoved=1`;
+            if (!hideDel && isAdmin) url += `&includeRemoved=1`;
 
             try {
                 const res = await fetch(url).then(r => r.json());
@@ -1769,6 +1779,7 @@
             card.className = cardClasses;
             card.id = isSavedView ? `saved-card-${savedKey}` : `card-row-${rowNum}`;
 
+            const showAdminBtns = !isSavedView && isAdmin;
             const safeKeyArg = isSavedView ? `'${savedKey}'` : rowNum;
 
             card.innerHTML = `
@@ -1784,11 +1795,11 @@
                     </div>
                 </div>
                 <div class="quote-content"></div>
-                <div class="action-row" style="${isSavedView ? 'grid-template-columns: repeat(3, 1fr);' : ''}">
+                <div class="action-row" style="${!showAdminBtns ? 'grid-template-columns: repeat(3, 1fr);' : ''}">
                     <button class="action-btn btn-copy" onclick="copyQ(this, ${safeKeyArg})"><i class="fa-solid fa-copy"></i>Copy</button>
                     <button class="action-btn btn-studio" onclick="openStudio(${safeKeyArg})"><i class="fa-solid fa-palette"></i>Studio</button>
                     <button class="action-btn btn-share" onclick="shareQ(${safeKeyArg})"><i class="fa-solid fa-share-nodes"></i>Share</button>
-                    ${!isSavedView ? `
+                    ${showAdminBtns ? `
                     <button class="action-btn ${doneBtnStyle}" id="btn-done-${rowNum}" onclick="toggleState(this, ${rowNum}, 'xupdate', 'DONE')"><i class="fa-solid fa-check"></i>Done</button>
                     <button class="action-btn ${delBtnStyle}" id="btn-del-${rowNum}" onclick="toggleState(this, ${rowNum}, 'Remove', 'remove')"><i class="fa-solid fa-trash"></i>Del</button>
                     ` : ''}
@@ -1903,6 +1914,7 @@
         }
 
         async function toggleState(btn, rowNumber, col, targetVal) {
+            if (!isAdmin) return;
             const apiUrl = document.getElementById('api-url').value;
             const tweetURL = window.urlMap.get(rowNumber) || '';
             const currentState = window.stateMap.get(rowNumber) || {};
@@ -2255,6 +2267,13 @@
             loadPreferences();
             updateSavedCounter();
 
+            if (isAdmin) {
+                document.getElementById('admin-badge').style.display = 'inline-block';
+            } else {
+                document.getElementById('lbl-hide-done').style.display = 'none';
+                document.getElementById('lbl-hide-del').style.display = 'none';
+            }
+
             const refreshBtn = document.getElementById('refreshBtn');
             if (refreshBtn) refreshBtn.addEventListener('click', refreshFeed);
 
@@ -2297,7 +2316,7 @@
 
             const gBox = document.getElementById('presets-g');
             gColors.forEach(g => {
-                const d = document.createElement('div');
+                const d = document.createElement('div'); 
                 d.className = 'color-dot';
                 d.style.background = `linear-gradient(135deg, ${g.c1}, ${g.c2})`;
                 d.onclick = () => {
