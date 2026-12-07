@@ -327,7 +327,7 @@ function buildQuoteCard({ rowNum, text, datetime, likes, views, isDone, isRemove
     card.id = isSavedView ? `saved-card-${savedKey}` : `card-row-${rowNum}`;
 
     const showAdminBtns = !isSavedView && isAdmin;
-    const safeKeyArg = isSavedView ? `'${savedKey}'` : rowNum;
+    const itemKey = isSavedView ? savedKey : rowNum;
 
     card.innerHTML = `
         <div class="quote-meta">
@@ -336,28 +336,91 @@ function buildQuoteCard({ rowNum, text, datetime, likes, views, isDone, isRemove
                 ${badgeHtml}
                 <div class="meta-item"><i class="fa-regular fa-heart"></i> ${likes}</div>
                 <div class="meta-item"><i class="fa-regular fa-eye"></i> ${views}</div>
-                <button class="bookmark-btn ${isSaved ? 'saved' : ''}" onclick="${isSavedView ? `removeSavedItem('${savedKey}')` : `toggleBookmark(this, ${rowNum})`}" title="Save Quote">
+                <button class="bookmark-btn ${isSaved ? 'saved' : ''}" title="${isSavedView ? 'Remove from Saved' : 'Save Quote'}">
                     <i class="${isSaved ? 'fa-solid' : 'fa-regular'} fa-star"></i>
                 </button>
             </div>
         </div>
         <div class="quote-content"></div>
         <div class="action-row" style="${!showAdminBtns ? 'grid-template-columns: repeat(3, 1fr);' : ''}">
-            <button class="action-btn btn-copy" onclick="copyQ(this, ${safeKeyArg})"><i class="fa-solid fa-copy"></i>Copy</button>
-            <button class="action-btn btn-studio" onclick="openStudio(${safeKeyArg})"><i class="fa-solid fa-palette"></i>Studio</button>
-            <button class="action-btn btn-share" onclick="shareQ(${safeKeyArg})"><i class="fa-solid fa-share-nodes"></i>Share</button>
+            <button class="action-btn btn-copy"><i class="fa-solid fa-copy"></i>Copy</button>
+            <button class="action-btn btn-studio"><i class="fa-solid fa-palette"></i>Studio</button>
+            <button class="action-btn btn-share"><i class="fa-solid fa-share-nodes"></i>Share</button>
             ${showAdminBtns ? `
-            <button class="action-btn ${doneBtnStyle}" id="btn-done-${rowNum}" onclick="toggleState(this, ${rowNum}, 'xupdate', 'DONE')"><i class="fa-solid fa-check"></i>Done</button>
-            <button class="action-btn ${delBtnStyle}" id="btn-del-${rowNum}" onclick="toggleState(this, ${rowNum}, 'Remove', 'remove')"><i class="fa-solid fa-trash"></i>Del</button>
+            <button class="action-btn ${doneBtnStyle}" id="btn-done-${rowNum}"><i class="fa-solid fa-check"></i>Done</button>
+            <button class="action-btn ${delBtnStyle}" id="btn-del-${rowNum}"><i class="fa-solid fa-trash"></i>Del</button>
             ` : ''}
         </div>`;
+
     card.querySelector('.quote-content').textContent = text;
+
+    const bookmarkBtn = card.querySelector('.bookmark-btn');
+    bookmarkBtn.addEventListener('click', () => {
+        if (isSavedView) removeSavedItem(savedKey);
+        else toggleBookmark(bookmarkBtn, rowNum);
+    });
+
+    const copyBtn = card.querySelector('.btn-copy');
+    copyBtn.addEventListener('click', () => copyQ(copyBtn, itemKey));
+    card.querySelector('.btn-studio').addEventListener('click', () => openStudio(itemKey));
+    card.querySelector('.btn-share').addEventListener('click', () => shareQ(itemKey));
+
+    if (showAdminBtns) {
+        const doneBtn = card.querySelector(`#btn-done-${rowNum}`);
+        const delBtn = card.querySelector(`#btn-del-${rowNum}`);
+        doneBtn?.addEventListener('click', () => toggleState(doneBtn, rowNum, 'xupdate', 'DONE'));
+        delBtn?.addEventListener('click', () => toggleState(delBtn, rowNum, 'Remove', 'remove'));
+    }
+
     return card;
 }
 
-function getQuoteKey(tweetURL, rowNum, text) {
-    const base = tweetURL || `${currentSheet}_${rowNum}_${(text || '').slice(0, 24)}`;
-    return btoa(unescape(encodeURIComponent(base))).replace(/[^a-zA-Z0-9]/g, '').slice(0, 24);
+function hashString32(str, seed = 2166136261) {
+    let h = seed >>> 0;
+    for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(36);
+}
+
+function getQuoteKey(tweetURL, rowNum, text, sheetName = currentSheet) {
+    const cleanUrl = (tweetURL || '').trim();
+    const cleanText = (text || '').trim();
+    const raw = cleanUrl
+        ? `url:${cleanUrl}|${cleanText}`
+        : `row:${sheetName}|${rowNum}|${cleanText}`;
+    const h1 = hashString32(raw, 2166136261);
+    const h2 = hashString32(raw.split('').reverse().join(''), 5381);
+    return `qv_${h1}_${h2}_${raw.length.toString(36)}`;
+}
+
+function migrateSavedMap() {
+    try {
+        const raw = localStorage.getItem(window.QVConfig.SAVED_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return;
+        let changed = false;
+        const migrated = {};
+        Object.entries(parsed).forEach(([k, item]) => {
+            if (!item || typeof item !== 'object') {
+                changed = true;
+                return;
+            }
+            if (!k.startsWith('qv_')) {
+                const newKey = getQuoteKey(item.tweetURL, k, item.text, item.sheet || '');
+                item.key = newKey;
+                migrated[newKey] = item;
+                changed = true;
+            } else {
+                migrated[k] = item;
+            }
+        });
+        if (changed) {
+            localStorage.setItem(window.QVConfig.SAVED_KEY, JSON.stringify(migrated));
+        }
+    } catch (e) { }
 }
 
 function getSavedMap() {
@@ -381,7 +444,7 @@ function toggleBookmark(btn, rowNum) {
         icon.className = 'fa-regular fa-star';
         showToast('Removed from Saved');
     } else {
-        saved[item.key] = item;
+        saved[item.key] = { ...item, savedAt: Date.now() };
         btn.classList.add('saved');
         icon.className = 'fa-solid fa-star';
         showToast('Starred to Favorites!');
@@ -397,6 +460,13 @@ function removeSavedItem(key) {
     updateSavedCounter();
     renderSavedQuotes();
     showToast('Removed from Saved');
+}
+
+function clearAllSaved() {
+    localStorage.removeItem(window.QVConfig.SAVED_KEY);
+    updateSavedCounter();
+    renderSavedQuotes();
+    showToast('Cleared all saved quotes');
 }
 
 function switchView(view) {
@@ -441,15 +511,30 @@ function renderSavedQuotes() {
         return;
     }
 
-    items.reverse().forEach(([key, item]) => {
+    if (items.length > 1) {
+        const bar = document.createElement('div');
+        bar.style.cssText = 'display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; padding:0 4px;';
+        bar.innerHTML = `<span style="font-size:12px; font-weight:800; color:var(--text-dim);">⭐ ${items.length} Favorite Quotes</span>`;
+        const clr = document.createElement('button');
+        clr.className = 'mini-pill';
+        clr.style.cssText = 'padding:5px 11px; font-size:11px; color:var(--red);';
+        clr.innerHTML = '<i class="fa-solid fa-trash"></i> Clear All';
+        clr.addEventListener('click', clearAllSaved);
+        bar.appendChild(clr);
+        container.appendChild(bar);
+    }
+
+    items.sort((a, b) => (b[1].savedAt || 0) - (a[1].savedAt || 0));
+    items.forEach(([key, item]) => {
         const fullText = prefix ? `${item.text}\n\n${prefix}` : item.text;
         window.quoteMap.set(key, fullText);
+        window.itemMap.set(key, item);
         const card = buildQuoteCard({
             rowNum: key,
             text: fullText,
             datetime: item.datetime,
-            likes: item.likes,
-            views: item.views,
+            likes: item.likes || 0,
+            views: item.views || 0,
             isDone: false,
             isRemoved: false,
             isSaved: true,
@@ -629,6 +714,7 @@ function scrollToTop() {
 
 function initApp() {
     loadPreferences();
+    migrateSavedMap();
     updateSavedCounter();
     registerServiceWorker();
 
