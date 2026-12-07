@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quotevault-app-v4';
+const CACHE_NAME = 'quotevault-app-v6';
 const APP_SHELL = [
     './',
     './index.html',
@@ -39,7 +39,7 @@ self.addEventListener('fetch', (event) => {
 
     const url = new URL(req.url);
 
-    // Network-first for Google Apps Script API and external requests
+    // Network-first for external APIs
     if (url.origin !== self.location.origin) {
         event.respondWith(
             fetch(req).catch(() => caches.match(req))
@@ -47,17 +47,28 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Stale-while-revalidate for local app shell files
-    event.respondWith(
-        caches.match(req).then((cached) => {
-            const fetchPromise = fetch(req).then((networkRes) => {
-                if (networkRes && networkRes.status === 200) {
-                    const copy = networkRes.clone();
+    // Cache-first for static icon images
+    if (url.pathname.includes('/icons/')) {
+        event.respondWith(
+            caches.match(req).then((cached) => cached || fetch(req).then((res) => {
+                if (res && res.status === 200) {
+                    const copy = res.clone();
                     caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
                 }
-                return networkRes;
-            }).catch(() => cached);
-            return cached || fetchPromise;
-        })
+                return res;
+            }))
+        );
+        return;
+    }
+
+    // Network-first for HTML, CSS, JS, and manifest so updates always apply immediately
+    event.respondWith(
+        fetch(req).then((networkRes) => {
+            if (networkRes && networkRes.status === 200) {
+                const copy = networkRes.clone();
+                caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+            }
+            return networkRes;
+        }).catch(() => caches.match(req))
     );
 });

@@ -755,14 +755,16 @@ window.addEventListener('appinstalled', () => {
     showToast('QuoteVault App installed!');
 });
 
-window.onscroll = () => {
+window.addEventListener('scroll', () => {
     const topBtn = document.getElementById('scrollTopBtn');
-    if (topBtn) topBtn.style.display = window.scrollY > 400 ? 'flex' : 'none';
+    const scrollY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+    if (topBtn) topBtn.style.display = scrollY > 400 ? 'flex' : 'none';
 
-    if (currentView === 'vault' && (window.innerHeight + window.scrollY) >= document.body.offsetHeight - 700) {
+    const docHeight = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+    if (currentView === 'vault' && (window.innerHeight + scrollY) >= docHeight - 700) {
         loadData(true);
     }
-};
+}, { passive: true });
 
 window.refreshFeed = refreshFeed;
 window.toggleAppView = toggleAppView;

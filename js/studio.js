@@ -530,7 +530,7 @@
 
     function closeStudio() {
         document.getElementById('studio').style.display = 'none';
-        document.body.style.overflow = 'auto';
+        document.body.style.overflow = '';
     }
 
     function switchPane(id, btn) {

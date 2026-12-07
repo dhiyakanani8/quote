@@ -95,22 +95,24 @@ body.theme-emerald {
     -webkit-tap-highlight-color: transparent;
 }
 
-html, body {
+html {
     margin: 0;
     padding: 0;
-    font-family: 'Nunito', 'Poppins', sans-serif;
-    background-color: var(--bg);
-    background-image: var(--bg-pattern);
-    background-attachment: fixed;
-    color: var(--text-main);
-    overflow-x: hidden;
-    overscroll-behavior-y: contain;
-    transition: background-color 0.3s ease, color 0.3s ease;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
 }
 
 body {
+    margin: 0;
+    padding: 0;
     padding-top: env(safe-area-inset-top);
     padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 26px);
+    font-family: 'Nunito', 'Poppins', sans-serif;
+    background-color: var(--bg);
+    background-image: var(--bg-pattern);
+    color: var(--text-main);
+    overflow-x: clip;
+    transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 /* Optional Mobile App View frame on wider screens */
@@ -481,12 +483,14 @@ header {
     display: none;
 }
 
-/* --- Multicolor Category Tabs --- */
+/* --- Brand Category Tabs --- */
 .tabs-container {
     display: flex;
     gap: 8px;
     overflow-x: auto;
     padding: 4px 16px 8px;
+    touch-action: pan-x pan-y;
+    -webkit-overflow-scrolling: touch;
 }
 
 .tab-pill {
@@ -524,6 +528,8 @@ header {
     gap: 8px;
     padding: 2px 16px 10px;
     overflow-x: auto;
+    touch-action: pan-x pan-y;
+    -webkit-overflow-scrolling: touch;
 }
 
 .toggle-chip {
@@ -874,6 +880,8 @@ body.theme-emerald .action-btn {
     box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.25);
     max-height: 86vh;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
     border-top: 3px solid var(--border);
 }
 
@@ -1157,6 +1165,8 @@ body.theme-emerald .action-btn {
     min-width: 0;
     overflow-x: hidden;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
     border-top: 3px solid var(--border);
 }
 
@@ -1201,6 +1211,8 @@ body.theme-emerald .action-btn {
     padding: 6px 0;
     min-width: 0;
     max-width: 100%;
+    touch-action: pan-x pan-y;
+    -webkit-overflow-scrolling: touch;
 }
 
 .template-card {
