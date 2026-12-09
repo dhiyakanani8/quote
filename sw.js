@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quotevault-app-v6';
+const CACHE_NAME = 'quotevault-app-v11';
 const APP_SHELL = [
     './',
     './index.html',
@@ -6,21 +6,23 @@ const APP_SHELL = [
     './js/config.js',
     './js/app.js',
     './js/studio.js',
-    './manifest.webmanifest',
-    './icons/favicon/favicon.ico',
-    './icons/favicon/favicon-32.png',
-    './icons/apple/apple-touch-icon.png',
-    './icons/logo-only/logo-128.png',
-    './icons/logo-only/logo-256.png',
-    './icons/pwa/icon-192.png',
-    './icons/pwa/icon-512.png',
-    './icons/pwa/maskable-192.png'
+    './manifest.webmanifest?v=2',
+    './icons/favicon/favicon.ico?v=2',
+    './icons/favicon/favicon-32.png?v=2',
+    './icons/apple/apple-touch-icon.png?v=2',
+    './icons/logo-only/logo-128.png?v=2',
+    './icons/logo-only/logo-256.png?v=2',
+    './icons/pwa/icon-192.png?v=2',
+    './icons/pwa/icon-512.png?v=2',
+    './icons/pwa/maskable-192.png?v=2'
 ];
 
 self.addEventListener('install', (event) => {
     event.waitUntil(
         caches.open(CACHE_NAME)
-            .then((cache) => cache.addAll(APP_SHELL))
+            .then((cache) => Promise.all(
+                APP_SHELL.map((url) => cache.add(new Request(url, { cache: 'reload' })))
+            ))
             .then(() => self.skipWaiting())
     );
 });
@@ -47,21 +49,7 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Cache-first for static icon images
-    if (url.pathname.includes('/icons/')) {
-        event.respondWith(
-            caches.match(req).then((cached) => cached || fetch(req).then((res) => {
-                if (res && res.status === 200) {
-                    const copy = res.clone();
-                    caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-                }
-                return res;
-            }))
-        );
-        return;
-    }
-
-    // Network-first for HTML, CSS, JS, and manifest so updates always apply immediately
+    // Network-first for all same-origin files (including updated icons) with cache fallback offline
     event.respondWith(
         fetch(req).then((networkRes) => {
             if (networkRes && networkRes.status === 200) {

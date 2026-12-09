@@ -26,7 +26,7 @@ function showToast(msg, icon = 'fa-circle-check') {
 }
 
 const THEME_META_COLORS = {
-    '': '#6418CE',
+    '': '#062A66',
     'theme-candy': '#ec4899',
     'theme-dark': '#050507',
     'theme-ocean': '#0ea5e9',

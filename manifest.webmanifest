@@ -7,66 +7,78 @@
     "display": "standalone",
     "display_override": ["standalone", "minimal-ui"],
     "orientation": "portrait-primary",
-    "background_color": "#25025E",
-    "theme_color": "#6418CE",
+    "background_color": "#062A66",
+    "theme_color": "#062A66",
     "categories": ["entertainment", "education", "graphics"],
     "icons": [
         {
-            "src": "icons/pwa/icon-72.png",
+            "src": "icons/pwa/icon-48.png?v=2",
+            "sizes": "48x48",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "icons/pwa/icon-72.png?v=2",
             "sizes": "72x72",
             "type": "image/png",
             "purpose": "any"
         },
         {
-            "src": "icons/pwa/icon-96.png",
+            "src": "icons/pwa/icon-96.png?v=2",
             "sizes": "96x96",
             "type": "image/png",
             "purpose": "any"
         },
         {
-            "src": "icons/pwa/icon-128.png",
+            "src": "icons/pwa/icon-128.png?v=2",
             "sizes": "128x128",
             "type": "image/png",
             "purpose": "any"
         },
         {
-            "src": "icons/pwa/icon-144.png",
+            "src": "icons/pwa/icon-144.png?v=2",
             "sizes": "144x144",
             "type": "image/png",
             "purpose": "any"
         },
         {
-            "src": "icons/pwa/icon-152.png",
+            "src": "icons/pwa/icon-152.png?v=2",
             "sizes": "152x152",
             "type": "image/png",
             "purpose": "any"
         },
         {
-            "src": "icons/pwa/icon-192.png",
+            "src": "icons/pwa/icon-192.png?v=2",
             "sizes": "192x192",
             "type": "image/png",
             "purpose": "any"
         },
         {
-            "src": "icons/pwa/icon-384.png",
+            "src": "icons/pwa/icon-256.png?v=2",
+            "sizes": "256x256",
+            "type": "image/png",
+            "purpose": "any"
+        },
+        {
+            "src": "icons/pwa/icon-384.png?v=2",
             "sizes": "384x384",
             "type": "image/png",
             "purpose": "any"
         },
         {
-            "src": "icons/pwa/icon-512.png",
+            "src": "icons/pwa/icon-512.png?v=2",
             "sizes": "512x512",
             "type": "image/png",
             "purpose": "any"
         },
         {
-            "src": "icons/pwa/maskable-192.png",
+            "src": "icons/pwa/maskable-192.png?v=2",
             "sizes": "192x192",
             "type": "image/png",
             "purpose": "maskable"
         },
         {
-            "src": "icons/pwa/maskable-512.png",
+            "src": "icons/pwa/maskable-512.png?v=2",
             "sizes": "512x512",
             "type": "image/png",
             "purpose": "maskable"

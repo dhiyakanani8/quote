@@ -1,28 +1,28 @@
 :root {
-    --bg: #f8f5ff;
-    --bg-pattern: radial-gradient(circle at 12% 18%, rgba(64, 20, 218, 0.11) 0%, transparent 30%),
-                  radial-gradient(circle at 88% 12%, rgba(204, 2, 92, 0.10) 0%, transparent 32%),
-                  radial-gradient(circle at 80% 75%, rgba(253, 174, 0, 0.12) 0%, transparent 32%),
-                  radial-gradient(circle at 18% 82%, rgba(100, 24, 206, 0.11) 0%, transparent 30%);
+    --bg: #fffaf5;
+    --bg-pattern: radial-gradient(circle at 12% 18%, rgba(6, 42, 102, 0.08) 0%, transparent 30%),
+                  radial-gradient(circle at 88% 12%, rgba(231, 104, 0, 0.11) 0%, transparent 32%),
+                  radial-gradient(circle at 80% 75%, rgba(255, 203, 18, 0.14) 0%, transparent 32%),
+                  radial-gradient(circle at 18% 82%, rgba(250, 133, 2, 0.10) 0%, transparent 30%);
     --surface: #ffffff;
-    --surface-light: #f3efff;
+    --surface-light: #fff4eb;
     --input-bg: #ffffff;
-    --border: #e4dcfa;
-    --accent: #6418CE;
-    --accent-2: #CC025C;
-    --accent-glow: rgba(100, 24, 206, 0.28);
-    --text-main: #25025E;
-    --text-dim: #64588a;
+    --border: #e6dfd8;
+    --accent: #E76800;
+    --accent-2: #062A66;
+    --accent-glow: rgba(231, 104, 0, 0.28);
+    --text-main: #062A66;
+    --text-dim: #5b6b84;
     --nav-height: 72px;
     --green: #10b981;
     --red: #ef4444;
-    --amber: #FDAE00;
-    --blue: #4014DA;
-    --purple: #6418CE;
-    --orange: #f97316;
-    --pink: #CC025C;
-    --glass: rgba(255, 255, 255, 0.90);
-    --card-shadow: 0 8px 0 rgba(37, 2, 94, 0.06), 0 12px 24px rgba(100, 24, 206, 0.08);
+    --amber: #FFCB12;
+    --blue: #062A66;
+    --purple: #E76800;
+    --orange: #E76800;
+    --pink: #FA8502;
+    --glass: rgba(255, 250, 245, 0.92);
+    --card-shadow: 0 8px 0 rgba(6, 42, 102, 0.06), 0 12px 24px rgba(6, 42, 102, 0.08);
 }
 
 body.theme-candy {
@@ -144,7 +144,13 @@ body {
     position: fixed;
     inset: 0;
     z-index: 9999;
-    background: linear-gradient(145deg, #25025E 0%, #4014DA 36%, #6418CE 68%, #CC025C 100%);
+    background-color: #031536;
+    background-image:
+        radial-gradient(circle at 82% 16%, rgba(231, 104, 0, 0.46) 0%, transparent 44%),
+        radial-gradient(circle at 18% 82%, rgba(250, 133, 2, 0.34) 0%, transparent 46%),
+        radial-gradient(circle at 50% 44%, rgba(255, 203, 18, 0.16) 0%, transparent 38%),
+        radial-gradient(circle at 14% 20%, rgba(20, 67, 142, 0.62) 0%, transparent 50%),
+        linear-gradient(155deg, #020f29 0%, #062A66 55%, #0b3982 100%);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -153,7 +159,18 @@ body {
     padding: 24px;
     color: #ffffff;
     text-align: center;
+    overflow: hidden;
     transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+#splash-screen::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+    background-size: 26px 26px;
+    opacity: 0.35;
+    pointer-events: none;
 }
 
 #splash-screen.hide {
@@ -162,14 +179,42 @@ body {
     pointer-events: none;
 }
 
+.splash-orb {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    filter: blur(2px);
+}
+
+.splash-orb-1 {
+    width: 180px;
+    height: 180px;
+    top: -40px;
+    right: -40px;
+    background: radial-gradient(circle, rgba(255, 203, 18, 0.28), rgba(231, 104, 0, 0.05) 70%);
+}
+
+.splash-orb-2 {
+    width: 210px;
+    height: 210px;
+    bottom: -60px;
+    left: -55px;
+    background: radial-gradient(circle, rgba(231, 104, 0, 0.28), rgba(6, 42, 102, 0.05) 70%);
+}
+
 .splash-icon-wrap {
-    width: 96px;
-    height: 96px;
-    border-radius: 28px;
-    background: rgba(255, 255, 255, 0.2);
-    padding: 8px;
-    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.28);
-    animation: splashBounce 1.4s ease-in-out infinite;
+    position: relative;
+    z-index: 2;
+    width: 112px;
+    height: 112px;
+    border-radius: 30px;
+    background: #ffffff;
+    padding: 10px;
+    box-shadow:
+        0 0 0 8px rgba(255, 255, 255, 0.12),
+        0 24px 50px rgba(2, 15, 41, 0.55),
+        0 0 40px rgba(255, 203, 18, 0.25);
+    animation: splashBounce 1.5s ease-in-out infinite;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -184,39 +229,46 @@ body {
 
 @keyframes splashBounce {
     0%, 100% { transform: translateY(0) scale(1); }
-    50% { transform: translateY(-7px) scale(1.03); }
+    50% { transform: translateY(-6px) scale(1.025); }
 }
 
 .splash-title {
+    position: relative;
+    z-index: 2;
     font-family: 'Fredoka', sans-serif;
-    font-size: 30px;
+    font-size: 32px;
     font-weight: 700;
-    letter-spacing: -0.4px;
-    text-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+    letter-spacing: -0.3px;
+    color: #ffffff;
+    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
 }
 
 .splash-sub {
-    font-size: 13px;
+    position: relative;
+    z-index: 2;
+    font-size: 12.5px;
     font-weight: 800;
-    opacity: 0.92;
-    letter-spacing: 0.8px;
+    color: #FFCB12;
+    letter-spacing: 1.6px;
     text-transform: uppercase;
 }
 
 .splash-bar {
-    width: 150px;
+    position: relative;
+    z-index: 2;
+    width: 164px;
     height: 6px;
     border-radius: 99px;
-    background: rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.18);
     overflow: hidden;
-    margin-top: 8px;
+    margin-top: 6px;
 }
 
 .splash-bar-fill {
     height: 100%;
-    width: 45%;
+    width: 48%;
     border-radius: 99px;
-    background: #ffffff;
+    background: linear-gradient(90deg, #E76800, #FFCB12);
     animation: splashLoad 1.1s ease-in-out infinite;
 }
 
@@ -338,7 +390,7 @@ button {
 .rainbow-strip {
     height: 5px;
     width: 100%;
-    background: linear-gradient(90deg, #4014DA, #6418CE, #CC025C, #FDAE00);
+    background: linear-gradient(90deg, #062A66, #14438e, #E76800, #FA8502, #FFCB12);
 }
 
 .top-shell {
@@ -370,35 +422,41 @@ header {
     font-size: 22px;
     font-weight: 700;
     letter-spacing: -0.3px;
-    background: linear-gradient(90deg, var(--text-main) 0%, #6418CE 55%, #CC025C 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: #E76800;
     display: inline-flex;
     align-items: center;
     gap: 8px;
 }
 
+body.theme-dark .logo,
+body.theme-ocean .logo,
+body.theme-emerald .logo {
+    color: #FF7A1A;
+}
+
 .logo-img {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
     border-radius: 10px;
+    background: #ffffff;
+    padding: 2px;
+    border: 1.5px solid var(--border);
     display: block;
-    box-shadow: 0 3px 10px rgba(100, 24, 206, 0.25);
+    box-shadow: 0 3px 10px rgba(6, 42, 102, 0.18);
     flex-shrink: 0;
 }
 
 .counter-badge {
     font-size: 11px;
     font-weight: 800;
-    background: linear-gradient(135deg, #FDAE00, #ffca3a);
-    color: #25025E;
+    background: linear-gradient(135deg, #FFCB12, #FA8502);
+    color: #062A66;
     padding: 4px 11px;
     border-radius: 99px;
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    box-shadow: 0 3px 0 rgba(180, 83, 9, 0.22);
+    box-shadow: 0 3px 0 rgba(231, 104, 0, 0.25);
 }
 
 .counter-badge .dot {
@@ -514,10 +572,10 @@ header {
 .tab-pill:nth-child(5n+5) { border-color: #c4b5fd; }
 
 .tab-pill.active {
-    background: linear-gradient(135deg, #4014DA, #6418CE, #CC025C);
+    background: #E76800;
     color: #ffffff;
-    border-color: #4014DA;
-    box-shadow: 0 4px 14px rgba(100, 24, 206, 0.35);
+    border-color: #c25100;
+    box-shadow: 0 4px 14px rgba(231, 104, 0, 0.34);
     transform: translateY(-1px);
 }
 
@@ -931,7 +989,7 @@ body.theme-emerald .action-btn {
     width: 100%;
     max-width: 100vw;
     overflow-x: hidden;
-    background: #1e1b4b;
+    background: #041b44;
     z-index: 3000;
     display: none;
     flex-direction: column;
@@ -963,7 +1021,7 @@ body.theme-emerald .action-btn {
     font-weight: 700;
     letter-spacing: 0.3px;
     font-size: 14px;
-    background: linear-gradient(90deg, #4014DA, #6418CE, #CC025C);
+    background: linear-gradient(90deg, #062A66, #E76800, #FA8502);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -1008,7 +1066,7 @@ body.theme-emerald .action-btn {
     align-items: center;
     justify-content: center;
     padding: 16px;
-    background: radial-gradient(circle at center, #312e81 0%, #1e1b4b 100%);
+    background: radial-gradient(circle at center, #0d3b82 0%, #041b44 100%);
     overflow: hidden;
 }
 
@@ -1198,7 +1256,7 @@ body.theme-emerald .action-btn {
 
 .c-tab.active {
     color: #fff;
-    background: linear-gradient(135deg, #4014DA, #6418CE, #CC025C);
+    background: #E76800;
 }
 
 .pane { display: none; min-width: 0; max-width: 100%; }
@@ -1472,16 +1530,16 @@ body.theme-emerald .action-btn {
 #nav-saved.active { color: var(--amber); }
 
 .nav-create {
-    background: linear-gradient(135deg, #4014DA, #6418CE, #CC025C);
+    background: linear-gradient(135deg, #E76800, #FA8502);
     color: #ffffff !important;
     padding: 11px 20px;
     border-radius: 20px;
-    border-bottom: 4px solid rgba(37, 2, 94, 0.35);
+    border-bottom: 4px solid rgba(6, 42, 102, 0.32);
     flex-direction: row;
     gap: 7px;
     font-size: 13px;
     font-weight: 800;
-    box-shadow: 0 6px 20px rgba(100, 24, 206, 0.35);
+    box-shadow: 0 6px 20px rgba(231, 104, 0, 0.35);
 }
 
 .nav-create:active {
