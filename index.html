@@ -130,13 +130,17 @@
             </div>
         </header>
 
-        <!-- Quick Search + Filter Button -->
+        <!-- Quick Search + Global All + Filter Button -->
         <div class="quick-bar">
             <div class="search-box">
                 <i class="fa-solid fa-magnifying-glass"></i>
                 <input id="search-input" placeholder="Search fun quotes..." oninput="onQuickSearch()">
                 <button id="search-clear" class="search-clear" onclick="clearQuickSearch()"><i class="fa-solid fa-xmark"></i></button>
             </div>
+            <label class="search-all-chip" id="lbl-search-all" title="Search across all categories">
+                <input type="checkbox" id="search-all-toggle" onchange="handleCheckboxToggle('search-all-toggle', 'lbl-search-all'); if(document.getElementById('search-input').value.trim()) applyFilters();">
+                <span>All</span>
+            </label>
             <button class="icon-btn" style="color:var(--orange);" onclick="toggleFilter()" title="Advanced Filters">
                 <i class="fa-solid fa-filter"></i>
                 <span id="filter-dot" class="filter-dot"></span>
@@ -146,7 +150,7 @@
         <!-- Category Tabs -->
         <div id="tabs" class="tabs-container no-scrollbar"></div>
 
-        <!-- Quick Status Filter Chips -->
+        <!-- Quick Status Filter Chips, Sort, Surprise & Font Size -->
         <div class="status-toggle-bar no-scrollbar">
             <label class="toggle-chip active-chip" id="lbl-hide-done">
                 <input type="checkbox" id="hide-updated" checked onchange="handleCheckboxToggle('hide-updated', 'lbl-hide-done')">
@@ -158,6 +162,27 @@
             </label>
             <button id="saved-count-chip" class="toggle-chip" onclick="switchView(currentView === 'saved' ? 'vault' : 'saved')">
                 <i class="fa-solid fa-star" style="color:var(--amber)"></i> <span id="saved-chip-txt">Saved (0)</span>
+            </button>
+            <button id="surprise-btn" class="toggle-chip surprise-chip" onclick="pickSurpriseQuote()" title="Pick Random Quote">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> <span>Surprise Me</span>
+            </button>
+            <div class="sort-chip" title="Sort Quotes">
+                <i class="fa-solid fa-arrow-down-wide-short" style="color:var(--orange);"></i>
+                <select id="sort-select" onchange="setSortOrder(this.value)">
+                    <option value="default">Default</option>
+                    <option value="likes">Most Liked</option>
+                    <option value="views">Most Viewed</option>
+                    <option value="newest">Newest</option>
+                    <option value="oldest">Oldest</option>
+                    <option value="random">Shuffle</option>
+                </select>
+            </div>
+            <div class="font-size-group" title="Feed Reading Font Size">
+                <button class="font-step-btn" onclick="adjustFeedFontSize(-1.5)" title="Smaller text">A-</button>
+                <button class="font-step-btn" onclick="adjustFeedFontSize(1.5)" title="Larger text">A+</button>
+            </div>
+            <button id="topic-filter-chip" class="toggle-chip topic-active-chip" onclick="clearTopicFilter()" title="Clear topic filter">
+                <i class="fa-solid fa-tag"></i> <span id="topic-chip-txt">Topic</span> <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
     </div>
@@ -176,6 +201,9 @@
             </option>
             <option value="https://script.google.com/macros/s/AKfycbz1n2betusQxtHRpyQVc7OlMK8YAGsNHa60HFu9mZ0Mpg4W8gUdv-R3CJwPPtxH8uhR/exec">
                 Workspace 2 (AKfycbz1n2be...)
+            </option>
+            <option value="https://script.google.com/macros/s/AKfycbxC-GMDDE0ONl94SuEM4vPgaiFl8wccxj1wUTXQDt4GcJm0KWSAclYODS9E0JUAOh_WkQ/exec">
+                Workspace 3 (AKfycbxC-GMD...)
             </option>
         </select>
 
@@ -222,6 +250,7 @@
 
     <!-- Quotes Feed -->
     <div class="feed-container">
+        <div id="qotd-banner" class="qotd-banner"></div>
         <div id="quotes-list"></div>
 
         <div id="loader" style="display:none;">
@@ -296,7 +325,7 @@
         <div class="studio-header">
             <div class="studio-head-left">
                 <button class="icon-btn studio-tool-btn" onclick="closeStudio()" title="Close Studio"><i class="fa-solid fa-chevron-down"></i></button>
-                <span class="studio-title">CREATOR STUDIO</span>
+                <span class="studio-title">STUDIO</span>
             </div>
             <div class="studio-actions">
                 <button id="studio-undo-btn" class="icon-btn studio-tool-btn" onclick="undoStudio()" title="Undo" disabled>
@@ -307,6 +336,9 @@
                 </button>
                 <button class="icon-btn studio-tool-btn" style="color:var(--red);" onclick="resetStudio()" title="Reset Style">
                     <i class="fa-solid fa-arrows-rotate"></i>
+                </button>
+                <button class="icon-btn studio-tool-btn" style="color:var(--blue);" onclick="openBatchExport('feed')" title="Batch Export Cards">
+                    <i class="fa-solid fa-layer-group"></i>
                 </button>
                 <button class="icon-btn studio-tool-btn" style="color:var(--orange);" onclick="shareStudioImage()" id="shareImgBtn" title="Share Image">
                     <i class="fa-solid fa-share-nodes"></i>
@@ -342,8 +374,19 @@
 
             <!-- Templates & Quick Toggles -->
             <div id="p-tpl" class="pane active">
+                <div id="custom-tpl-section" style="display:none;">
+                    <div class="setup-label" style="margin-top:4px;">My Saved Templates</div>
+                    <div class="scroll-row no-scrollbar" id="custom-template-list"></div>
+                </div>
                 <div class="setup-label" style="margin-top:4px;">Colorful Presets</div>
                 <div class="scroll-row no-scrollbar" id="template-list"></div>
+                <div class="setup-label">Save Current Style</div>
+                <div class="dynamic-picker" style="margin-top:4px;">
+                    <input id="custom-tpl-name" placeholder="Template name (e.g. My Navy Gold)" style="padding:8px 12px; font-size:12px;">
+                    <button id="btn-save-template" class="mini-pill active" onclick="saveCustomTemplate()" style="white-space:nowrap; background:#E76800; border-color:#c25100;">
+                        <i class="fa-solid fa-bookmark"></i> Save
+                    </button>
+                </div>
                 <div class="setup-label">Elements & Attribution</div>
                 <div class="chip-row">
                     <button class="mini-pill" id="btn-qmark" onclick="toggleQuoteMark()"><i class="fa-solid fa-quote-left"></i> Quote Mark</button>
@@ -398,6 +441,10 @@
                     <button class="mini-pill" data-effect="glow" onclick="setTextEffect('glow')">Glow</button>
                     <button class="mini-pill" data-effect="pop" onclick="setTextEffect('pop')">3D Pop</button>
                 </div>
+                <div class="setup-label">Text Box Backdrop</div>
+                <div class="chip-row" id="backdrop-row"></div>
+                <div class="setup-label">Text Outline / Stroke</div>
+                <div class="chip-row" id="outline-row"></div>
                 <div id="author-input-wrap" style="display:none; margin-top:10px;">
                     <div class="setup-label">Author / Attribution Line</div>
                     <input id="studio-author-input" placeholder="e.g. — Mahatma Gandhi" oninput="updateAuthorText(this.value)">
@@ -409,8 +456,12 @@
                 <div class="scroll-row no-scrollbar">
                     <button class="month-pill active" id="mode-solid" onclick="setBgMode('solid')">Solid</button>
                     <button class="month-pill" id="mode-grad" onclick="setBgMode('grad')">Gradient</button>
+                    <button class="month-pill" id="mode-wallpaper" onclick="setBgMode('wallpaper')"><i class="fa-solid fa-mountain-sun"></i> Wallpapers</button>
                     <button class="month-pill" onclick="document.getElementById('bg-up').click()"><i class="fa-regular fa-image"></i> Gallery</button>
                     <input type="file" id="bg-up" hidden accept="image/*" onchange="uploadImage(this)">
+                </div>
+                <div id="ctrl-wallpaper" style="display:none;">
+                    <div class="scroll-row no-scrollbar" id="wallpaper-list"></div>
                 </div>
                 <div id="ctrl-solid" class="dynamic-picker">
                     <label class="picker-btn" title="Pick solid background color">
@@ -527,6 +578,36 @@
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- Batch Multi-Card Export Modal -->
+    <div id="batch-modal" class="batch-modal" onclick="if(event.target===this) closeBatchExport()">
+        <div class="batch-sheet">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-weight:800; font-size:16px; font-family:'Fredoka',sans-serif;">
+                    <i class="fa-solid fa-layer-group" style="color:#E76800;"></i> Batch Multi-Card Export
+                </span>
+                <button class="icon-btn" style="width:32px; height:32px;" onclick="closeBatchExport()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                <div style="display:flex; gap:6px;">
+                    <button class="mini-pill active" id="batch-src-feed" onclick="switchBatchSource('feed')">Feed Quotes</button>
+                    <button class="mini-pill" id="batch-src-saved" onclick="switchBatchSource('saved')">Saved Favorites</button>
+                </div>
+                <div style="display:flex; gap:6px;">
+                    <button class="mini-pill" style="padding:5px 9px; font-size:11px;" onclick="toggleBatchSelectAll(true)">Select 10</button>
+                    <button class="mini-pill" style="padding:5px 9px; font-size:11px;" onclick="toggleBatchSelectAll(false)">Clear</button>
+                </div>
+            </div>
+            <div id="batch-list" class="batch-list no-scrollbar"></div>
+            <div id="batch-progress-wrap" class="batch-progress-wrap">
+                <div id="batch-progress-txt" style="font-size:11.5px; font-weight:800; color:var(--text-main);">Exporting...</div>
+                <div class="batch-progress-track"><div id="batch-progress-fill" class="batch-progress-fill"></div></div>
+            </div>
+            <button id="batch-run-btn" class="btn-primary" onclick="runBatchExport()">
+                <i class="fa-solid fa-download"></i> Export Selected (0)
+            </button>
         </div>
     </div>
 

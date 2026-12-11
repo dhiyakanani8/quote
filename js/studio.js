@@ -12,11 +12,14 @@
             letterSpacing: 0,
             textAlign: 'center',
             textEffect: 'soft',
+            textBackdrop: 'none',
+            textOutline: 'none',
             showQuoteMark: false,
             showWatermark: false,
             showAuthor: false,
             authorText: '— QuoteVault Kids',
             bgMode: 'grad',
+            wallpaperId: '',
             solidColor: '#ff595e',
             gradC1: '#ff595e',
             gradC2: '#8b5cf6',
@@ -185,15 +188,33 @@
 
     function applyTextEffect(txtEl) {
         const eff = studioState.textEffect;
-        if (eff === 'none') {
-            txtEl.style.textShadow = 'none';
-        } else if (eff === 'soft') {
-            txtEl.style.textShadow = '0 2px 12px rgba(0, 0, 0, 0.35)';
-        } else if (eff === 'glow') {
-            txtEl.style.textShadow = '0 4px 20px rgba(0,0,0,0.85), 0 0 18px rgba(255,255,255,0.45)';
-        } else if (eff === 'pop') {
-            txtEl.style.textShadow = '2px 2px 0 rgba(15,23,42,0.75), 4px 4px 10px rgba(0,0,0,0.35)';
+        const parts = [];
+
+        const outline = (window.QVConfig.textOutlines || []).find(o => o.id === studioState.textOutline);
+        if (outline && outline.width > 0) {
+            const w = outline.width;
+            const c = outline.color;
+            parts.push(
+                `${-w}px ${-w}px 0 ${c}`,
+                `0 ${-w}px 0 ${c}`,
+                `${w}px ${-w}px 0 ${c}`,
+                `${-w}px 0 0 ${c}`,
+                `${w}px 0 0 ${c}`,
+                `${-w}px ${w}px 0 ${c}`,
+                `0 ${w}px 0 ${c}`,
+                `${w}px ${w}px 0 ${c}`
+            );
         }
+
+        if (eff === 'soft') {
+            parts.push('0 2px 12px rgba(0, 0, 0, 0.35)');
+        } else if (eff === 'glow') {
+            parts.push('0 4px 20px rgba(0,0,0,0.85)', '0 0 18px rgba(255,255,255,0.45)');
+        } else if (eff === 'pop') {
+            parts.push('2px 2px 0 rgba(15,23,42,0.75)', '4px 4px 10px rgba(0,0,0,0.35)');
+        }
+
+        txtEl.style.textShadow = parts.length ? parts.join(', ') : 'none';
     }
 
     function renderStickersLayer() {
@@ -399,6 +420,11 @@
         txt.style.textAlign = studioState.textAlign;
         applyTextEffect(txt);
 
+        const backdrop = (window.QVConfig.textBackdrops || []).find(b => b.id === studioState.textBackdrop);
+        const hasBackdrop = backdrop && backdrop.id !== 'none';
+        txt.classList.toggle('has-backdrop', !!hasBackdrop);
+        txt.style.background = hasBackdrop ? backdrop.bg : 'transparent';
+
         // Quote Mark, Author, Watermark
         qm.style.display = studioState.showQuoteMark ? 'block' : 'none';
         qm.style.color = studioState.color;
@@ -473,8 +499,21 @@
 
         document.getElementById('ctrl-solid').style.display = studioState.bgMode === 'solid' ? 'flex' : 'none';
         document.getElementById('ctrl-grad').style.display = studioState.bgMode === 'grad' ? 'block' : 'none';
+        const wpCtrl = document.getElementById('ctrl-wallpaper');
+        if (wpCtrl) wpCtrl.style.display = studioState.bgMode === 'wallpaper' ? 'block' : 'none';
         document.getElementById('mode-solid').classList.toggle('active', studioState.bgMode === 'solid');
         document.getElementById('mode-grad').classList.toggle('active', studioState.bgMode === 'grad');
+        document.getElementById('mode-wallpaper')?.classList.toggle('active', studioState.bgMode === 'wallpaper');
+
+        document.querySelectorAll('#wallpaper-list .wallpaper-card').forEach(w => {
+            w.classList.toggle('active', studioState.bgMode === 'wallpaper' && w.dataset.wp === studioState.wallpaperId);
+        });
+        document.querySelectorAll('#backdrop-row .mini-pill').forEach(b => {
+            b.classList.toggle('active', b.dataset.backdrop === studioState.textBackdrop);
+        });
+        document.querySelectorAll('#outline-row .mini-pill').forEach(b => {
+            b.classList.toggle('active', b.dataset.outline === studioState.textOutline);
+        });
 
         document.querySelectorAll('#font-list .font-card').forEach(c => {
             c.classList.toggle('active', c.dataset.font === studioState.fontFamily);
@@ -542,21 +581,149 @@
 
     function applyStudioTemplate(t) {
         studioState.bgMode = t.bgType || 'grad';
+        studioState.wallpaperId = t.wallpaperId || '';
         studioState.bgImage = '';
-        studioState.customBgCss = t.bg;
+        studioState.customBgCss = t.bg || '';
         if (t.solid) studioState.solidColor = t.solid;
         if (t.c1) studioState.gradC1 = t.c1;
         if (t.c2) studioState.gradC2 = t.c2;
         if (t.angle !== undefined) studioState.gradAng = t.angle;
-        studioState.color = t.color;
+        studioState.color = t.color || '#ffffff';
+        if (t.fontFamily) studioState.fontFamily = t.fontFamily;
+        if (t.textEffect) studioState.textEffect = t.textEffect;
+        if (t.textBackdrop) studioState.textBackdrop = t.textBackdrop;
+        if (t.textOutline) studioState.textOutline = t.textOutline;
         studioState.showQuoteMark = !!t.qm;
+        if (t.showAuthor !== undefined) studioState.showAuthor = !!t.showAuthor;
+        if (t.showWatermark !== undefined) studioState.showWatermark = !!t.showWatermark;
         studioState.pattern = t.pattern || 'none';
         studioState.patternOpacity = t.patternOpacity ?? 0.2;
         studioState.frame = t.frame || 'none';
+        if (t.frameColor) studioState.frameColor = t.frameColor;
+        if (t.padding !== undefined) studioState.padding = t.padding;
+        if (t.borderRadius !== undefined) studioState.borderRadius = t.borderRadius;
 
         renderStudio();
         pushHistory();
         showToast(`Applied ${t.name} template!`);
+    }
+
+    function getCustomTemplates() {
+        try {
+            const raw = localStorage.getItem(window.QVConfig.CUSTOM_TEMPLATES_KEY);
+            const arr = raw ? JSON.parse(raw) : [];
+            return Array.isArray(arr) ? arr : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function renderCustomTemplates() {
+        const wrap = document.getElementById('custom-tpl-section');
+        const box = document.getElementById('custom-template-list');
+        if (!wrap || !box) return;
+        const list = getCustomTemplates();
+        wrap.style.display = list.length ? 'block' : 'none';
+        box.innerHTML = '';
+
+        list.forEach(t => {
+            const holder = document.createElement('div');
+            holder.className = 'template-card-wrap';
+
+            const card = document.createElement('div');
+            card.className = 'template-card';
+            card.style.background = t.previewBg || t.bg || '#062A66';
+            card.style.color = t.color || '#ffffff';
+            card.innerText = t.name;
+            card.onclick = () => applyStudioTemplate(t);
+
+            const del = document.createElement('button');
+            del.className = 'tpl-delete-btn';
+            del.title = 'Delete template';
+            del.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+            del.onclick = (e) => {
+                e.stopPropagation();
+                deleteCustomTemplate(t.id);
+            };
+
+            holder.appendChild(card);
+            holder.appendChild(del);
+            box.appendChild(holder);
+        });
+    }
+
+    function saveCustomTemplate() {
+        const list = getCustomTemplates();
+        const nameInput = document.getElementById('custom-tpl-name');
+        const rawName = (nameInput?.value || '').trim();
+        const name = rawName || `My Style ${list.length + 1}`;
+        const previewBg = studioState.bgMode === 'solid'
+            ? studioState.solidColor
+            : (studioState.customBgCss || `linear-gradient(${studioState.gradAng}deg, ${studioState.gradC1}, ${studioState.gradC2})`);
+
+        const tpl = {
+            id: `ctpl_${Date.now()}`,
+            name,
+            bgType: studioState.bgMode === 'image' ? 'grad' : studioState.bgMode,
+            wallpaperId: studioState.wallpaperId,
+            bg: studioState.customBgCss || previewBg,
+            previewBg,
+            solid: studioState.solidColor,
+            c1: studioState.gradC1,
+            c2: studioState.gradC2,
+            angle: studioState.gradAng,
+            color: studioState.color,
+            fontFamily: studioState.fontFamily,
+            textEffect: studioState.textEffect,
+            textBackdrop: studioState.textBackdrop,
+            textOutline: studioState.textOutline,
+            qm: studioState.showQuoteMark,
+            showAuthor: studioState.showAuthor,
+            showWatermark: studioState.showWatermark,
+            pattern: studioState.pattern,
+            patternOpacity: studioState.patternOpacity,
+            frame: studioState.frame,
+            frameColor: studioState.frameColor,
+            padding: studioState.padding,
+            borderRadius: studioState.borderRadius
+        };
+
+        list.unshift(tpl);
+        localStorage.setItem(window.QVConfig.CUSTOM_TEMPLATES_KEY, JSON.stringify(list.slice(0, 20)));
+        if (nameInput) nameInput.value = '';
+        renderCustomTemplates();
+        showToast(`Saved "${name}" template!`);
+    }
+
+    function deleteCustomTemplate(id) {
+        const next = getCustomTemplates().filter(t => t.id !== id);
+        localStorage.setItem(window.QVConfig.CUSTOM_TEMPLATES_KEY, JSON.stringify(next));
+        renderCustomTemplates();
+        showToast('Custom template deleted');
+    }
+
+    function setTextBackdrop(backdropId) {
+        studioState.textBackdrop = backdropId;
+        renderStudio();
+        pushHistory();
+    }
+
+    function setTextOutline(outlineId) {
+        studioState.textOutline = outlineId;
+        renderStudio();
+        pushHistory();
+    }
+
+    function applyWallpaper(wpId) {
+        const wp = (window.QVConfig.wallpapers || []).find(w => w.id === wpId);
+        if (!wp) return;
+        studioState.bgMode = 'wallpaper';
+        studioState.wallpaperId = wp.id;
+        studioState.customBgCss = wp.bg;
+        studioState.bgImage = '';
+        renderStudio();
+        pushHistory();
+        showToast(`Applied ${wp.name} wallpaper`);
     }
 
     function toggleQuoteMark() {
@@ -612,8 +779,16 @@
 
     function setBgMode(mode) {
         studioState.bgMode = mode;
-        studioState.customBgCss = '';
+        studioState.wallpaperId = '';
+        if (mode !== 'wallpaper') studioState.customBgCss = '';
         studioState.bgImage = '';
+        if (mode === 'wallpaper' && !studioState.wallpaperId) {
+            const firstWp = (window.QVConfig.wallpapers || [])[0];
+            if (firstWp) {
+                studioState.wallpaperId = firstWp.id;
+                studioState.customBgCss = firstWp.bg;
+            }
+        }
         renderStudio();
         pushHistory();
     }
@@ -735,6 +910,7 @@
         const cfg = window.QVConfig;
 
         // Templates
+        renderCustomTemplates();
         const tplBox = document.getElementById('template-list');
         if (tplBox) {
             tplBox.innerHTML = '';
@@ -746,6 +922,48 @@
                 el.innerText = t.name;
                 el.onclick = () => applyStudioTemplate(t);
                 tplBox.appendChild(el);
+            });
+        }
+
+        // Wallpapers
+        const wpBox = document.getElementById('wallpaper-list');
+        if (wpBox) {
+            wpBox.innerHTML = '';
+            (cfg.wallpapers || []).forEach(wp => {
+                const el = document.createElement('div');
+                el.className = 'wallpaper-card';
+                el.dataset.wp = wp.id;
+                el.style.background = wp.bg;
+                el.innerText = wp.name;
+                el.onclick = () => applyWallpaper(wp.id);
+                wpBox.appendChild(el);
+            });
+        }
+
+        // Text Backdrops & Outlines
+        const bdRow = document.getElementById('backdrop-row');
+        if (bdRow) {
+            bdRow.innerHTML = '';
+            (cfg.textBackdrops || []).forEach(bd => {
+                const b = document.createElement('button');
+                b.className = 'mini-pill' + (bd.id === 'none' ? ' active' : '');
+                b.dataset.backdrop = bd.id;
+                b.innerText = bd.label;
+                b.onclick = () => setTextBackdrop(bd.id);
+                bdRow.appendChild(b);
+            });
+        }
+
+        const outRow = document.getElementById('outline-row');
+        if (outRow) {
+            outRow.innerHTML = '';
+            (cfg.textOutlines || []).forEach(ol => {
+                const b = document.createElement('button');
+                b.className = 'mini-pill' + (ol.id === 'none' ? ' active' : '');
+                b.dataset.outline = ol.id;
+                b.innerText = ol.label;
+                b.onclick = () => setTextOutline(ol.id);
+                outRow.appendChild(b);
             });
         }
 
@@ -937,6 +1155,150 @@
         }
     }
 
+    let batchSource = 'feed';
+    let batchRunning = false;
+
+    function openBatchExport(preferredSource = 'feed') {
+        batchSource = preferredSource;
+        const modal = document.getElementById('batch-modal');
+        if (!modal) return;
+        modal.classList.add('open');
+        switchBatchSource(preferredSource);
+    }
+
+    function closeBatchExport() {
+        if (batchRunning) return;
+        document.getElementById('batch-modal')?.classList.remove('open');
+    }
+
+    function switchBatchSource(src) {
+        batchSource = src;
+        document.getElementById('batch-src-feed')?.classList.toggle('active', src === 'feed');
+        document.getElementById('batch-src-saved')?.classList.toggle('active', src === 'saved');
+
+        const listEl = document.getElementById('batch-list');
+        const items = typeof window.getBatchCandidates === 'function' ? window.getBatchCandidates(src) : [];
+        listEl.innerHTML = '';
+
+        if (!items.length) {
+            listEl.innerHTML = `<div style="text-align:center; padding:24px; color:var(--text-dim); font-size:13px; font-weight:700;">No ${src === 'saved' ? 'saved favorites' : 'loaded quotes'} available yet.</div>`;
+            updateBatchSelectedCount();
+            return;
+        }
+
+        items.slice(0, 30).forEach((item, idx) => {
+            const row = document.createElement('label');
+            row.className = 'batch-item';
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.checked = idx < 3;
+            cb.dataset.batchText = item.text;
+            cb.dataset.batchAuthor = item.author || '';
+            cb.addEventListener('change', updateBatchSelectedCount);
+            const span = document.createElement('span');
+            span.textContent = item.text.length > 110 ? item.text.slice(0, 110) + '...' : item.text;
+            row.appendChild(cb);
+            row.appendChild(span);
+            listEl.appendChild(row);
+        });
+        updateBatchSelectedCount();
+    }
+
+    function toggleBatchSelectAll(checked) {
+        const boxes = document.querySelectorAll('#batch-list input[type="checkbox"]');
+        let count = 0;
+        boxes.forEach(cb => {
+            if (checked && count >= 10) {
+                cb.checked = false;
+                return;
+            }
+            cb.checked = checked;
+            if (checked) count++;
+        });
+        if (checked && boxes.length > 10) {
+            showToast('Selected top 10 cards per batch', 'fa-layer-group');
+        }
+        updateBatchSelectedCount();
+    }
+
+    function updateBatchSelectedCount() {
+        const checked = document.querySelectorAll('#batch-list input[type="checkbox"]:checked').length;
+        const btn = document.getElementById('batch-run-btn');
+        if (btn) {
+            btn.disabled = checked === 0 || batchRunning;
+            btn.innerHTML = `<i class="fa-solid fa-download"></i> Export Selected (${checked})`;
+        }
+    }
+
+    async function runBatchExport() {
+        if (batchRunning) return;
+        const selected = [...document.querySelectorAll('#batch-list input[type="checkbox"]:checked')].slice(0, 10);
+        if (!selected.length) {
+            showToast('Select at least 1 quote', 'fa-circle-info');
+            return;
+        }
+
+        batchRunning = true;
+        updateBatchSelectedCount();
+        const progWrap = document.getElementById('batch-progress-wrap');
+        const progFill = document.getElementById('batch-progress-fill');
+        const progTxt = document.getElementById('batch-progress-txt');
+        progWrap.style.display = 'flex';
+
+        const studioEl = document.getElementById('studio');
+        const wasStudioClosed = studioEl.style.display !== 'flex';
+        const prevText = studioState.text;
+        const prevAuthor = studioState.authorText;
+        const cv = document.getElementById('canvas');
+
+        if (wasStudioClosed) {
+            studioEl.style.display = 'flex';
+            renderStudio();
+        }
+        cv.classList.add('exporting');
+
+        try {
+            for (let i = 0; i < selected.length; i++) {
+                const cb = selected[i];
+                studioState.text = cb.dataset.batchText || '';
+                if (cb.dataset.batchAuthor) {
+                    studioState.authorText = cb.dataset.batchAuthor.startsWith('—') ? cb.dataset.batchAuthor : `— ${cb.dataset.batchAuthor}`;
+                }
+                document.getElementById('canvas-text').innerText = studioState.text;
+                renderStudio();
+
+                progTxt.textContent = `Exporting ${i + 1} of ${selected.length}...`;
+                progFill.style.width = `${Math.round(((i + 1) / selected.length) * 100)}%`;
+
+                await new Promise(r => setTimeout(r, 80));
+                const canvas = await html2canvas(cv, {
+                    scale: 3,
+                    useCORS: true,
+                    scrollX: 0,
+                    scrollY: 0,
+                    backgroundColor: null
+                });
+                const link = document.createElement('a');
+                link.download = `QuoteVault_Batch_${i + 1}_${Date.now()}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                await new Promise(r => setTimeout(r, 220));
+            }
+            showToast(`Exported ${selected.length} quote cards!`);
+        } finally {
+            cv.classList.remove('exporting');
+            studioState.text = prevText;
+            studioState.authorText = prevAuthor;
+            renderStudio();
+            if (wasStudioClosed) studioEl.style.display = 'none';
+            batchRunning = false;
+            progWrap.style.display = 'none';
+            progFill.style.width = '0%';
+            updateBatchSelectedCount();
+            closeBatchExport();
+        }
+    }
+
     // Expose globals for HTML event handlers & app.js
     window.initStudio = initStudio;
     window.openStudio = openStudio;
@@ -946,6 +1308,15 @@
     window.resetStudio = resetStudio;
     window.switchPane = switchPane;
     window.applyStudioTemplate = applyStudioTemplate;
+    window.saveCustomTemplate = saveCustomTemplate;
+    window.setTextBackdrop = setTextBackdrop;
+    window.setTextOutline = setTextOutline;
+    window.applyWallpaper = applyWallpaper;
+    window.openBatchExport = openBatchExport;
+    window.closeBatchExport = closeBatchExport;
+    window.switchBatchSource = switchBatchSource;
+    window.toggleBatchSelectAll = toggleBatchSelectAll;
+    window.runBatchExport = runBatchExport;
     window.toggleQuoteMark = toggleQuoteMark;
     window.toggleTextShadow = toggleTextShadow;
     window.setTextEffect = setTextEffect;

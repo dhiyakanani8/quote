@@ -8,6 +8,17 @@ let deferredInstallPrompt = null;
 let splashHidden = false;
 const splashStartedAt = Date.now();
 
+let loadedRecords = [];
+let totalServerCount = 0;
+let currentSort = 'default';
+let activeTopicFilter = '';
+let feedFontSize = 17.5;
+let spotlightItem = null;
+let spotlightIsSurprise = false;
+let qotdDismissed = false;
+let apiSupportsV2 = false;
+let randomSortSeed = String(Date.now());
+
 const isAdmin = (new URLSearchParams(window.location.search).get('role') || '').toLowerCase() === 'admin';
 const isStandaloneApp = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
@@ -50,9 +61,21 @@ function savePreferences() {
         limit: document.getElementById('page-limit').value,
         theme: document.getElementById('theme-select').value,
         prefix: document.getElementById('prefix-name').value,
-        appView: !!document.getElementById('app-view-toggle')?.checked
+        appView: !!document.getElementById('app-view-toggle')?.checked,
+        feedFontSize
     };
     localStorage.setItem(window.QVConfig.PREFS_KEY, JSON.stringify(prefs));
+}
+
+function applyFeedFontSize(size) {
+    feedFontSize = Math.max(14, Math.min(24, Number(size) || 17.5));
+    document.documentElement.style.setProperty('--feed-font-size', `${feedFontSize}px`);
+}
+
+function adjustFeedFontSize(delta) {
+    applyFeedFontSize(feedFontSize + delta);
+    savePreferences();
+    showToast(`Text size: ${feedFontSize}px`, 'fa-text-height');
 }
 
 function loadPreferences() {
@@ -72,6 +95,7 @@ function loadPreferences() {
         if (appToggle) appToggle.checked = appViewVal;
         applyBodyClasses(themeVal, appViewVal);
         if (prefs.prefix !== undefined) document.getElementById('prefix-name').value = prefs.prefix;
+        if (prefs.feedFontSize) applyFeedFontSize(prefs.feedFontSize);
     } catch (e) { }
 }
 
@@ -144,9 +168,17 @@ function saveAndSync() {
 
 function onApiChange() {
     savePreferences();
+    apiSupportsV2 = false;
     currentSheet = '';
     page = 1;
     hasMore = true;
+    loadedRecords = [];
+    activeTopicFilter = '';
+    spotlightItem = null;
+    spotlightIsSurprise = false;
+    qotdDismissed = false;
+    updateTopicChipUI();
+    renderQotdBanner();
     document.getElementById('quotes-list').innerHTML = '';
     document.getElementById('counter').innerHTML = '<span class="dot"></span> 0 / 0';
     loadSheets();
@@ -201,7 +233,258 @@ function handleCheckboxToggle(checkboxId, labelId) {
     const cb = document.getElementById(checkboxId);
     const lbl = document.getElementById(labelId);
     lbl.classList.toggle('active-chip', cb.checked);
-    if (currentView === 'vault') applyFilters();
+    if (currentView === 'vault') {
+        if (apiSupportsV2) {
+            page = 1;
+            hasMore = true;
+            loadData(false);
+        } else {
+            renderFeedFromLoaded();
+        }
+    }
+}
+
+function extractRecordTags(r) {
+    const main = String(r['Main Category'] || r.mainCategory || r.category || '').trim();
+    const subs = String(r.Subcategories || r.subcategories || '')
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean);
+    const list = [];
+    [main, ...subs].forEach(t => {
+        if (t && !list.includes(t)) list.push(t);
+    });
+    if (!list.length && r.types) {
+        const tp = String(r.types).trim();
+        if (tp) list.push(tp);
+    }
+    return list;
+}
+
+function getDailySpotlight(pool) {
+    if (!pool.length) return null;
+    const today = new Date().toISOString().slice(0, 10);
+    const idx = parseInt(hashString32(today + '|' + currentSheet), 36) % pool.length;
+    return pool[idx];
+}
+
+function renderQotdBanner() {
+    const banner = document.getElementById('qotd-banner');
+    if (!banner) return;
+
+    if (currentView !== 'vault' || qotdDismissed || !spotlightItem) {
+        banner.classList.remove('visible');
+        banner.innerHTML = '';
+        return;
+    }
+
+    const prefix = document.getElementById('prefix-name').value;
+    const displayTxt = prefix ? `${spotlightItem.rawText}\n\n${prefix}` : spotlightItem.rawText;
+    window.quoteMap.set('__spotlight__', displayTxt);
+    window.itemMap.set('__spotlight__', spotlightItem);
+
+    banner.classList.add('visible');
+    banner.innerHTML = `
+        <div class="qotd-header">
+            <span class="qotd-badge">
+                <i class="fa-solid ${spotlightIsSurprise ? 'fa-shuffle' : 'fa-sun'}"></i>
+                ${spotlightIsSurprise ? 'Surprise Quote' : 'Quote of the Day'}
+            </span>
+            <div class="qotd-head-actions">
+                <button class="qotd-mini-btn" id="qotd-shuffle-btn" title="Pick another random quote">
+                    <i class="fa-solid fa-dice"></i> Shuffle
+                </button>
+                <button class="qotd-mini-btn" id="qotd-close-btn" title="Hide banner">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+        </div>
+        <div class="qotd-text"></div>
+        <div class="qotd-footer">
+            <button class="qotd-action" id="qotd-copy-btn"><i class="fa-solid fa-copy"></i> Copy</button>
+            <button class="qotd-action primary" id="qotd-studio-btn"><i class="fa-solid fa-palette"></i> Design in Studio</button>
+        </div>
+    `;
+    banner.querySelector('.qotd-text').textContent = displayTxt;
+    banner.querySelector('#qotd-shuffle-btn').addEventListener('click', pickSurpriseQuote);
+    banner.querySelector('#qotd-close-btn').addEventListener('click', dismissQotd);
+    const cBtn = banner.querySelector('#qotd-copy-btn');
+    cBtn.addEventListener('click', () => copyQ(cBtn, '__spotlight__'));
+    banner.querySelector('#qotd-studio-btn').addEventListener('click', () => openStudio('__spotlight__'));
+}
+
+function pickSurpriseQuote() {
+    const hideDone = document.getElementById('hide-updated').checked;
+    const hideDel = document.getElementById('hide-deleted').checked;
+    const pool = loadedRecords.filter(it => !(hideDone && it.isDone) && !(hideDel && it.isRemoved));
+    if (!pool.length) {
+        showToast('Load quotes first!', 'fa-circle-info');
+        return;
+    }
+    let next = pool[Math.floor(Math.random() * pool.length)];
+    if (pool.length > 1 && spotlightItem && next.key === spotlightItem.key) {
+        next = pool[(pool.indexOf(next) + 1) % pool.length];
+    }
+    spotlightItem = next;
+    spotlightIsSurprise = true;
+    qotdDismissed = false;
+    if (currentView !== 'vault') switchView('vault');
+    renderQotdBanner();
+    scrollToTop();
+    showToast('Surprise quote picked!', 'fa-wand-magic-sparkles');
+}
+
+function dismissQotd() {
+    qotdDismissed = true;
+    renderQotdBanner();
+}
+
+function setSortOrder(order) {
+    currentSort = order || 'default';
+    if (currentSort === 'random') {
+        randomSortSeed = String(Date.now());
+    }
+    if (currentView === 'saved') {
+        renderSavedQuotes();
+        return;
+    }
+    if (apiSupportsV2) {
+        page = 1;
+        hasMore = true;
+        loadData(false);
+    } else {
+        renderFeedFromLoaded();
+    }
+}
+
+function filterByTopic(tag) {
+    activeTopicFilter = activeTopicFilter === tag ? '' : tag;
+    updateTopicChipUI();
+    if (currentView === 'saved') {
+        renderSavedQuotes();
+    } else if (apiSupportsV2) {
+        page = 1;
+        hasMore = true;
+        loadData(false);
+    } else {
+        renderFeedFromLoaded();
+    }
+}
+
+function clearTopicFilter() {
+    activeTopicFilter = '';
+    updateTopicChipUI();
+    if (currentView === 'saved') {
+        renderSavedQuotes();
+    } else if (apiSupportsV2) {
+        page = 1;
+        hasMore = true;
+        loadData(false);
+    } else {
+        renderFeedFromLoaded();
+    }
+}
+
+function updateTopicChipUI() {
+    const chip = document.getElementById('topic-filter-chip');
+    const txt = document.getElementById('topic-chip-txt');
+    if (!chip || !txt) return;
+    if (activeTopicFilter) {
+        txt.textContent = activeTopicFilter;
+        chip.style.display = 'inline-flex';
+    } else {
+        chip.style.display = 'none';
+    }
+}
+
+function sortItemsArray(list) {
+    const arr = [...list];
+    if (currentSort === 'likes') {
+        arr.sort((a, b) => (Number(b.likes) || 0) - (Number(a.likes) || 0));
+    } else if (currentSort === 'views') {
+        arr.sort((a, b) => (Number(b.views) || 0) - (Number(a.views) || 0));
+    } else if (currentSort === 'newest') {
+        arr.sort((a, b) => new Date(b.datetime || 0) - new Date(a.datetime || 0));
+    } else if (currentSort === 'oldest') {
+        arr.sort((a, b) => new Date(a.datetime || 0) - new Date(b.datetime || 0));
+    } else if (currentSort === 'random') {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+    }
+    return arr;
+}
+
+function renderFeedFromLoaded() {
+    const container = document.getElementById('quotes-list');
+    container.innerHTML = '';
+
+    const prefix = document.getElementById('prefix-name').value;
+    const hideDone = document.getElementById('hide-updated').checked;
+    const hideDel = document.getElementById('hide-deleted').checked;
+    const savedMap = getSavedMap();
+
+    let list = loadedRecords.filter(it => {
+        if (hideDone && it.isDone) return false;
+        if (hideDel && it.isRemoved) return false;
+        if (activeTopicFilter) {
+            const match = (it.tags || []).some(t => t.toLowerCase() === activeTopicFilter.toLowerCase());
+            if (!match) return false;
+        }
+        return true;
+    });
+
+    if (!(apiSupportsV2 && currentSort === 'random')) {
+        list = sortItemsArray(list);
+    }
+
+    list.forEach(it => {
+        const text = prefix ? `${it.rawText}\n\n${prefix}` : it.rawText;
+        window.quoteMap.set(it.rowNum, text);
+        window.urlMap.set(it.rowNum, it.tweetURL || '');
+        window.stateMap.set(it.rowNum, { isDone: it.isDone, isRemoved: it.isRemoved });
+        window.itemMap.set(it.rowNum, {
+            key: it.key,
+            text: it.rawText,
+            author: it.author || '',
+            datetime: it.datetime,
+            likes: it.likes,
+            views: it.views,
+            tweetURL: it.tweetURL || '',
+            tags: it.tags || [],
+            sheet: it.sheet
+        });
+
+        const card = buildQuoteCard({
+            rowNum: it.rowNum,
+            text,
+            datetime: it.datetime,
+            likes: it.likes,
+            views: it.views,
+            tags: it.tags || [],
+            isDone: it.isDone,
+            isRemoved: it.isRemoved,
+            isSaved: !!savedMap[it.key],
+            isSavedView: false
+        });
+        container.appendChild(card);
+    });
+
+    renderQotdBanner();
+
+    const visibleCount = list.length;
+    document.getElementById('counter').innerHTML = `<span class="dot"></span> ${visibleCount} / ${totalServerCount || visibleCount}`;
+
+    if (visibleCount === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <i class="fa-regular fa-face-smile-beam"></i>
+                <h4>No Quotes Found</h4>
+                <p>${activeTopicFilter ? `No loaded quotes matched topic "${activeTopicFilter}".` : 'Try clearing search keywords or resetting filters!'}</p>
+                <button class="btn-primary" style="width:auto; padding:10px 22px; margin:0 auto;" onclick="${activeTopicFilter ? 'clearTopicFilter()' : 'resetFilters()'}">${activeTopicFilter ? 'Clear Topic Filter' : 'Reset Filters'}</button>
+            </div>`;
+    }
 }
 
 async function loadData(append = false) {
@@ -212,87 +495,84 @@ async function loadData(append = false) {
 
     const api = document.getElementById('api-url').value;
     const limit = parseInt(document.getElementById('page-limit').value, 10) || 24;
-    const prefix = document.getElementById('prefix-name').value;
     const search = document.getElementById('search-input').value.trim();
+    const searchAll = !!document.getElementById('search-all-toggle')?.checked;
     const from = document.getElementById('date-from').value;
     const to = document.getElementById('date-to').value;
 
     const hideDone = document.getElementById('hide-updated').checked;
     const hideDel = document.getElementById('hide-deleted').checked;
 
-    let url = `${api}?sheet=${encodeURIComponent(currentSheet)}&page=${page}&limit=${limit}`;
-    if (search) url += `&contains=${encodeURIComponent(search)}`;
+    let url = (search && searchAll)
+        ? `${api}?searchAll=${encodeURIComponent(search)}&page=${page}&limit=${limit}`
+        : `${api}?sheet=${encodeURIComponent(currentSheet)}&page=${page}&limit=${limit}`;
+
+    if (search && !searchAll) url += `&contains=${encodeURIComponent(search)}`;
     if (selectedMonth) url += `&month=${selectedMonth}`;
     if (from && to) url += `&from=${from}&to=${to}`;
     if (!hideDel && isAdmin) url += '&includeRemoved=1';
 
+    if (apiSupportsV2) {
+        if (hideDone) url += '&hideDone=1';
+        if (activeTopicFilter) url += `&topic=${encodeURIComponent(activeTopicFilter)}`;
+        if (currentSort && currentSort !== 'default') {
+            url += `&sort=${encodeURIComponent(currentSort)}`;
+            if (currentSort === 'random') url += `&seed=${encodeURIComponent(randomSortSeed)}`;
+        }
+    }
+
     try {
         const res = await fetch(url).then(r => r.json());
+        if (Number(res.apiVersion || 1) >= 2) {
+            apiSupportsV2 = true;
+        }
         const data = res.data || [];
 
-        const container = document.getElementById('quotes-list');
         if (!append) {
-            container.innerHTML = '';
+            loadedRecords = [];
             window.quoteMap.clear();
             window.urlMap.clear();
             window.stateMap.clear();
             window.itemMap.clear();
         }
 
-        const savedMap = getSavedMap();
+        const existingKeys = new Set(loadedRecords.map(x => x.key));
 
         data.forEach((r, idx) => {
             const rawText = r.content || r.quote || '';
-            const text = prefix ? `${rawText}\n\n${prefix}` : rawText;
-
             const rowNum = r._rowNumber ?? (page * 1000 + idx);
+            const rowSheet = r._sheetName || currentSheet;
             const isDone = String(r.xupdate || '').trim().toUpperCase() === 'DONE';
             const isRemoved = String(r.Remove || r.remove || '').trim().toLowerCase() === 'remove';
-            const itemKey = getQuoteKey(r.tweetURL, rowNum, rawText);
+            const itemKey = getQuoteKey(r.tweetURL, rowNum, rawText, rowSheet);
+            if (existingKeys.has(itemKey)) return;
+            existingKeys.add(itemKey);
 
-            window.quoteMap.set(rowNum, text);
-            window.urlMap.set(rowNum, r.tweetURL || '');
-            window.stateMap.set(rowNum, { isDone, isRemoved });
-            window.itemMap.set(rowNum, {
+            loadedRecords.push({
                 key: itemKey,
-                text: rawText,
+                rowNum,
+                rawText,
                 author: r.author || '',
                 datetime: r.datetime,
-                likes: r.likes || 0,
-                views: r.views || 0,
+                likes: Number(r.likes) || 0,
+                views: Number(r.views) || 0,
                 tweetURL: r.tweetURL || '',
-                sheet: currentSheet
-            });
-
-            if (hideDone && isDone) return;
-            if (hideDel && isRemoved) return;
-
-            const card = buildQuoteCard({
-                rowNum,
-                text,
-                datetime: r.datetime,
-                likes: r.likes || 0,
-                views: r.views || 0,
+                tags: extractRecordTags(r),
                 isDone,
                 isRemoved,
-                isSaved: !!savedMap[itemKey],
-                isSavedView: false
+                sheet: rowSheet
             });
-            container.appendChild(card);
         });
 
-        const visibleCount = document.querySelectorAll('.quote-card').length;
-        document.getElementById('counter').innerHTML = `<span class="dot"></span> ${visibleCount} / ${res.total || visibleCount}`;
+        totalServerCount = res.total || loadedRecords.length;
 
-        if (visibleCount === 0 && !append) {
-            container.innerHTML = `
-                <div class="empty-state">
-                    <i class="fa-regular fa-face-smile-beam"></i>
-                    <h4>No Quotes Found</h4>
-                    <p>Try clearing search keywords or resetting filters!</p>
-                    <button class="btn-primary" style="width:auto; padding:10px 22px; margin:0 auto;" onclick="resetFilters()">Reset Filters</button>
-                </div>`;
+        if (!append && !spotlightIsSurprise) {
+            const hideDone = document.getElementById('hide-updated').checked;
+            const pool = loadedRecords.filter(it => !(hideDone && it.isDone) && !(hideDel && it.isRemoved));
+            spotlightItem = getDailySpotlight(pool);
         }
+
+        renderFeedFromLoaded();
 
         hasMore = data.length >= limit;
         page++;
@@ -305,7 +585,7 @@ async function loadData(append = false) {
     }
 }
 
-function buildQuoteCard({ rowNum, text, datetime, likes, views, isDone, isRemoved, isSaved, isSavedView, savedKey }) {
+function buildQuoteCard({ rowNum, text, datetime, likes, views, tags = [], isDone, isRemoved, isSaved, isSavedView, savedKey }) {
     const dateVal = datetime ? new Date(datetime).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : 'N/A';
 
     let badgeHtml = '';
@@ -342,6 +622,7 @@ function buildQuoteCard({ rowNum, text, datetime, likes, views, isDone, isRemove
             </div>
         </div>
         <div class="quote-content"></div>
+        <div class="quote-tags" style="display:none;"></div>
         <div class="action-row" style="${!showAdminBtns ? 'grid-template-columns: repeat(3, 1fr);' : ''}">
             <button class="action-btn btn-copy"><i class="fa-solid fa-copy"></i>Copy</button>
             <button class="action-btn btn-studio"><i class="fa-solid fa-palette"></i>Studio</button>
@@ -353,6 +634,19 @@ function buildQuoteCard({ rowNum, text, datetime, likes, views, isDone, isRemove
         </div>`;
 
     card.querySelector('.quote-content').textContent = text;
+
+    const tagsBox = card.querySelector('.quote-tags');
+    if (tags && tags.length) {
+        tagsBox.style.display = 'flex';
+        tags.slice(0, 4).forEach(t => {
+            const tagBtn = document.createElement('button');
+            tagBtn.className = 'topic-tag' + (activeTopicFilter.toLowerCase() === t.toLowerCase() ? ' active' : '');
+            tagBtn.innerHTML = `<i class="fa-solid fa-tag" style="font-size:9px;"></i> `;
+            tagBtn.appendChild(document.createTextNode(t));
+            tagBtn.addEventListener('click', () => filterByTopic(t));
+            tagsBox.appendChild(tagBtn);
+        });
+    }
 
     const bookmarkBtn = card.querySelector('.bookmark-btn');
     bookmarkBtn.addEventListener('click', () => {
@@ -487,15 +781,25 @@ function switchView(view) {
 }
 
 function renderSavedQuotes() {
+    renderQotdBanner();
     const container = document.getElementById('quotes-list');
     container.innerHTML = '';
     const saved = getSavedMap();
     const prefix = document.getElementById('prefix-name').value;
     const search = document.getElementById('search-input').value.trim().toLowerCase();
 
-    let items = Object.entries(saved);
+    let items = Object.entries(saved).map(([key, item]) => ({ ...item, _savedKey: key }));
     if (search) {
-        items = items.filter(([, item]) => (item.text || '').toLowerCase().includes(search));
+        items = items.filter((item) => (item.text || '').toLowerCase().includes(search));
+    }
+    if (activeTopicFilter) {
+        items = items.filter((item) => (item.tags || []).some(t => t.toLowerCase() === activeTopicFilter.toLowerCase()));
+    }
+
+    if (currentSort === 'default') {
+        items.sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+    } else {
+        items = sortItemsArray(items);
     }
 
     document.getElementById('counter').innerHTML = `<span class="dot"></span> ${items.length} Saved`;
@@ -511,21 +815,32 @@ function renderSavedQuotes() {
         return;
     }
 
-    if (items.length > 1) {
+    if (items.length > 0) {
         const bar = document.createElement('div');
-        bar.style.cssText = 'display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; padding:0 4px;';
+        bar.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; padding:0 4px; flex-wrap:wrap;';
         bar.innerHTML = `<span style="font-size:12px; font-weight:800; color:var(--text-dim);">⭐ ${items.length} Favorite Quotes</span>`;
-        const clr = document.createElement('button');
-        clr.className = 'mini-pill';
-        clr.style.cssText = 'padding:5px 11px; font-size:11px; color:var(--red);';
-        clr.innerHTML = '<i class="fa-solid fa-trash"></i> Clear All';
-        clr.addEventListener('click', clearAllSaved);
-        bar.appendChild(clr);
+        const rightBtns = document.createElement('div');
+        rightBtns.style.cssText = 'display:flex; gap:6px; align-items:center;';
+        const batchBtn = document.createElement('button');
+        batchBtn.className = 'mini-pill';
+        batchBtn.style.cssText = 'padding:5px 11px; font-size:11px; color:var(--blue);';
+        batchBtn.innerHTML = '<i class="fa-solid fa-layer-group"></i> Batch Export';
+        batchBtn.addEventListener('click', () => window.openBatchExport && window.openBatchExport('saved'));
+        rightBtns.appendChild(batchBtn);
+        if (items.length > 1) {
+            const clr = document.createElement('button');
+            clr.className = 'mini-pill';
+            clr.style.cssText = 'padding:5px 11px; font-size:11px; color:var(--red);';
+            clr.innerHTML = '<i class="fa-solid fa-trash"></i> Clear All';
+            clr.addEventListener('click', clearAllSaved);
+            rightBtns.appendChild(clr);
+        }
+        bar.appendChild(rightBtns);
         container.appendChild(bar);
     }
 
-    items.sort((a, b) => (b[1].savedAt || 0) - (a[1].savedAt || 0));
-    items.forEach(([key, item]) => {
+    items.forEach((item) => {
+        const key = item._savedKey;
         const fullText = prefix ? `${item.text}\n\n${prefix}` : item.text;
         window.quoteMap.set(key, fullText);
         window.itemMap.set(key, item);
@@ -535,6 +850,7 @@ function renderSavedQuotes() {
             datetime: item.datetime,
             likes: item.likes || 0,
             views: item.views || 0,
+            tags: item.tags || [],
             isDone: false,
             isRemoved: false,
             isSaved: true,
@@ -545,10 +861,35 @@ function renderSavedQuotes() {
     });
 }
 
+function getBatchCandidates(source = 'feed') {
+    const prefix = document.getElementById('prefix-name').value;
+    if (source === 'saved') {
+        const saved = getSavedMap();
+        return Object.entries(saved)
+            .sort((a, b) => (b[1].savedAt || 0) - (a[1].savedAt || 0))
+            .map(([key, item]) => ({
+                key,
+                text: prefix ? `${item.text}\n\n${prefix}` : item.text,
+                author: item.author || ''
+            }));
+    }
+    const hideDone = document.getElementById('hide-updated').checked;
+    const hideDel = document.getElementById('hide-deleted').checked;
+    return loadedRecords
+        .filter(it => !(hideDone && it.isDone) && !(hideDel && it.isRemoved))
+        .map(it => ({
+            key: it.key,
+            text: prefix ? `${it.rawText}\n\n${prefix}` : it.rawText,
+            author: it.author || ''
+        }));
+}
+
 async function toggleState(btn, rowNumber, col, targetVal) {
     if (!isAdmin) return;
     const apiUrl = document.getElementById('api-url').value;
     const tweetURL = window.urlMap.get(rowNumber) || '';
+    const itemInfo = window.itemMap.get(rowNumber);
+    const targetSheet = (itemInfo && itemInfo.sheet) ? itemInfo.sheet : currentSheet;
     const currentState = window.stateMap.get(rowNumber) || {};
 
     const isDoneAction = col === 'xupdate';
@@ -564,7 +905,7 @@ async function toggleState(btn, rowNumber, col, targetVal) {
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({
                 action: 'update',
-                sheet: currentSheet,
+                sheet: targetSheet,
                 rowNumber: rowNumber,
                 where: { tweetURL },
                 data: { [col]: sendVal }
@@ -691,6 +1032,11 @@ function resetFilters() {
     document.getElementById('date-to').value = '';
     document.getElementById('jump-page').value = '1';
     selectedMonth = null;
+    activeTopicFilter = '';
+    currentSort = 'default';
+    const sortSel = document.getElementById('sort-select');
+    if (sortSel) sortSel.value = 'default';
+    updateTopicChipUI();
     document.querySelectorAll('#filterDrawer .month-pill').forEach(b => b.classList.remove('active'));
     applyFilters();
     showToast('Filters reset');
@@ -769,4 +1115,9 @@ window.addEventListener('scroll', () => {
 window.refreshFeed = refreshFeed;
 window.toggleAppView = toggleAppView;
 window.installPWA = installPWA;
+window.setSortOrder = setSortOrder;
+window.adjustFeedFontSize = adjustFeedFontSize;
+window.pickSurpriseQuote = pickSurpriseQuote;
+window.clearTopicFilter = clearTopicFilter;
+window.getBatchCandidates = getBatchCandidates;
 window.addEventListener('DOMContentLoaded', initApp);
