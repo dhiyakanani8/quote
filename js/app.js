@@ -18,6 +18,78 @@ let spotlightIsSurprise = false;
 let qotdDismissed = false;
 let apiSupportsV2 = false;
 let randomSortSeed = String(Date.now());
+let loadedAdsClientId = '';
+let settingsSource = 'demo';
+let adsSource = 'demo';
+
+const DEFAULT_DEMO_ADS = [
+    {
+        id: 'ad_img_1',
+        active: 'true',
+        type: 'image',
+        title: 'QuoteVault Studio — Words Into Art',
+        description: 'Design colorful quote cards with stickers & frames',
+        image_url: 'icons/social/share-1200x630.png',
+        link_url: 'https://dhiyakanani8.github.io/quote/',
+        cta_text: 'Open Studio',
+        html: '',
+        badge: 'Featured Banner',
+        weight: 1
+    },
+    {
+        id: 'ad_sponsor_1',
+        active: 'true',
+        type: 'sponsor',
+        title: 'Create Daily Gujarati Status Cards',
+        description: 'Pick any quote, customize fonts, add sparkles & export 4x HD PNG images for WhatsApp and Instagram!',
+        image_url: 'icons/logo-only/logo-128.png',
+        link_url: 'https://dhiyakanani8.github.io/quote/',
+        cta_text: 'Try Now',
+        html: '',
+        badge: 'Sponsored Post',
+        weight: 1
+    },
+    {
+        id: 'ad_html_1',
+        active: 'true',
+        type: 'html',
+        title: 'Custom HTML Promo',
+        description: '',
+        image_url: '',
+        link_url: 'https://dhiyakanani8.github.io/quote/',
+        cta_text: '',
+        html: '<div style="padding:14px;border-radius:16px;background:linear-gradient(135deg,#062A66,#E76800);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;"><div><div style="font-size:11px;font-weight:800;color:#FFCB12;text-transform:uppercase;">Partner Spotlight</div><div style="font-size:14px;font-weight:800;margin-top:2px;">Share Inspiring Thoughts Every Day</div><div style="font-size:11.5px;opacity:0.9;margin-top:2px;">100% custom HTML ad slot from Google Sheets</div></div><a href="https://dhiyakanani8.github.io/quote/" target="_blank" rel="noopener noreferrer" style="background:#FFCB12;color:#062A66;padding:8px 12px;border-radius:10px;font-size:11.5px;font-weight:900;text-decoration:none;white-space:nowrap;">Explore</a></div>',
+        badge: 'HTML Ad',
+        weight: 1
+    },
+    {
+        id: 'ad_google_1',
+        active: 'true',
+        type: 'google_ads',
+        title: 'Google AdSense Demo Unit',
+        description: 'Uses ads_client_id & ads_slot_id from Settings',
+        image_url: '',
+        link_url: '',
+        cta_text: '',
+        html: '',
+        badge: 'Google Ad',
+        weight: 1
+    }
+];
+
+let remoteAdsList = [...DEFAULT_DEMO_ADS];
+
+let remoteSettings = {
+    ads_enabled: 'true',
+    ads_interval: '5',
+    ads_selection_mode: 'random',
+    ads_client_id: 'ca-pub-3940256099942544',
+    ads_slot_id: '6300978111',
+    ads_format: 'fluid',
+    ads_test_mode: 'true',
+    ads_max_per_page: '6',
+    app_notice: ''
+};
 
 const isAdmin = (new URLSearchParams(window.location.search).get('role') || '').toLowerCase() === 'admin';
 const isStandaloneApp = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
@@ -162,7 +234,7 @@ function toggleSetup() {
 function saveAndSync() {
     savePreferences();
     toggleSetup();
-    loadSheets();
+    loadRemoteSettings().finally(() => loadSheets());
     showToast('Workspace synced & saved');
 }
 
@@ -181,10 +253,11 @@ function onApiChange() {
     renderQotdBanner();
     document.getElementById('quotes-list').innerHTML = '';
     document.getElementById('counter').innerHTML = '<span class="dot"></span> 0 / 0';
-    loadSheets();
+    loadRemoteSettings().finally(() => loadSheets());
 }
 
 function refreshFeed() {
+    loadRemoteSettings();
     if (currentView === 'saved') {
         renderSavedQuotes();
         showToast('Saved list refreshed');
@@ -416,6 +489,330 @@ function sortItemsArray(list) {
     return arr;
 }
 
+function isSettingTrue(val) {
+    const v = String(val || '').trim().toLowerCase();
+    return v === 'true' || v === '1' || v === 'yes' || v === 'on';
+}
+
+function isLocalHostname() {
+    const h = window.location.hostname;
+    return h === '127.0.0.1' || h === 'localhost' || h === '';
+}
+
+function ensureAdSenseScript() {
+    const client = String(remoteSettings.ads_client_id || '').trim();
+    if (!isSettingTrue(remoteSettings.ads_enabled) || !client.startsWith('ca-pub-')) return;
+    if (isLocalHostname() || loadedAdsClientId === client) return;
+
+    loadedAdsClientId = client;
+    const s = document.createElement('script');
+    s.async = true;
+    s.crossOrigin = 'anonymous';
+    s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(client)}`;
+    document.head.appendChild(s);
+}
+
+function escapeAdText(str) {
+    return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function safeAdUrl(url) {
+    const val = String(url || '').trim();
+    if (!val) return '';
+    if (/^(https?:\/\/|\/|icons\/|\.?\/)/i.test(val)) return val;
+    return '';
+}
+
+function getActiveAdsList() {
+    return (Array.isArray(remoteAdsList) ? remoteAdsList : []).filter(ad => {
+        if (!ad) return false;
+        const activeFlag = ad.active === undefined || ad.active === '' ? 'true' : ad.active;
+        return isSettingTrue(activeFlag);
+    });
+}
+
+function pickAdForSlot(activeAds, slotIndex, lastPickedId) {
+    if (!activeAds || activeAds.length === 0) return null;
+    if (activeAds.length === 1) return activeAds[0];
+
+    const mode = String(remoteSettings.ads_selection_mode || 'random').trim().toLowerCase();
+    if (mode === 'sequential' || mode === 'ordered') {
+        return activeAds[(slotIndex - 1) % activeAds.length];
+    }
+
+    const candidates = lastPickedId
+        ? activeAds.filter(a => String(a.id || '') !== String(lastPickedId))
+        : activeAds;
+    const pool = candidates.length > 0 ? candidates : activeAds;
+
+    const weights = pool.map(a => Math.max(1, parseFloat(a.weight) || 1));
+    const totalWeight = weights.reduce((sum, w) => sum + w, 0);
+    let r = Math.random() * totalWeight;
+    for (let i = 0; i < pool.length; i++) {
+        r -= weights[i];
+        if (r <= 0) return pool[i];
+    }
+    return pool[pool.length - 1];
+}
+
+function updateAdsSettingsUI() {
+    const badge = document.getElementById('ads-source-badge');
+    const summary = document.getElementById('ads-summary-txt');
+    const noticeEl = document.getElementById('app-notice-banner');
+    const noticeTxt = document.getElementById('app-notice-txt');
+
+    const enabled = isSettingTrue(remoteSettings.ads_enabled);
+    const interval = Math.max(0, parseInt(remoteSettings.ads_interval, 10) || 0);
+    const testMode = isSettingTrue(remoteSettings.ads_test_mode);
+    const mode = String(remoteSettings.ads_selection_mode || 'random').trim().toLowerCase() === 'sequential' ? 'Sequential' : 'Random';
+    const activeAds = getActiveAdsList();
+
+    if (badge) {
+        const liveSheet = settingsSource === 'sheet' || adsSource === 'sheet';
+        badge.textContent = liveSheet
+            ? 'Sheet Live'
+            : (settingsSource === 'api-default' ? 'API Default' : 'Demo Mode');
+    }
+    if (summary) {
+        summary.textContent = enabled && interval > 0
+            ? `Every ${interval} quotes · ${activeAds.length} active ad${activeAds.length === 1 ? '' : 's'} · ${mode}`
+            : 'Ads paused';
+    }
+
+    const enabledCb = document.getElementById('adm-ads-enabled');
+    const intervalInp = document.getElementById('adm-ads-interval');
+    const modeSel = document.getElementById('adm-ads-mode');
+    const clientInp = document.getElementById('adm-ads-client');
+    const slotInp = document.getElementById('adm-ads-slot');
+    const testCb = document.getElementById('adm-ads-test');
+
+    if (enabledCb) enabledCb.checked = enabled;
+    if (intervalInp) intervalInp.value = String(interval || 5);
+    if (modeSel) modeSel.value = mode === 'Sequential' ? 'sequential' : 'random';
+    if (clientInp) clientInp.value = remoteSettings.ads_client_id || '';
+    if (slotInp) slotInp.value = remoteSettings.ads_slot_id || '';
+    if (testCb) testCb.checked = testMode;
+
+    const adminControls = document.getElementById('adm-ads-editor');
+    if (adminControls) {
+        adminControls.style.display = isAdmin ? 'block' : 'none';
+    }
+
+    const notice = String(remoteSettings.app_notice || '').trim();
+    if (noticeEl && noticeTxt) {
+        if (notice) {
+            noticeTxt.textContent = notice;
+            noticeEl.style.display = 'flex';
+        } else {
+            noticeEl.style.display = 'none';
+        }
+    }
+}
+
+async function loadRemoteSettings() {
+    const api = document.getElementById('api-url').value;
+    try {
+        const res = await fetch(api + '?action=settings').then(r => r.json());
+        if (res && res.success && res.settings) {
+            remoteSettings = { ...remoteSettings, ...res.settings };
+            settingsSource = res.fromSheet ? 'sheet' : 'api-default';
+            if (Array.isArray(res.ads) && res.ads.length > 0) {
+                remoteAdsList = res.ads;
+                adsSource = res.adsFromSheet ? 'sheet' : 'api-default';
+            } else {
+                remoteAdsList = [...DEFAULT_DEMO_ADS];
+                adsSource = 'demo';
+            }
+            ensureAdSenseScript();
+            updateAdsSettingsUI();
+            if (currentView === 'vault' && loadedRecords.length) {
+                renderFeedFromLoaded();
+            }
+            return;
+        }
+    } catch (e) { }
+    settingsSource = 'demo';
+    adsSource = 'demo';
+    remoteAdsList = [...DEFAULT_DEMO_ADS];
+    updateAdsSettingsUI();
+}
+
+async function saveRemoteAdsSettings() {
+    if (!isAdmin) return;
+    const api = document.getElementById('api-url').value;
+    const modeSel = document.getElementById('adm-ads-mode');
+    const payload = {
+        ads_enabled: document.getElementById('adm-ads-enabled').checked ? 'true' : 'false',
+        ads_interval: String(Math.max(1, parseInt(document.getElementById('adm-ads-interval').value, 10) || 5)),
+        ads_selection_mode: modeSel ? modeSel.value : (remoteSettings.ads_selection_mode || 'random'),
+        ads_client_id: document.getElementById('adm-ads-client').value.trim() || 'ca-pub-3940256099942544',
+        ads_slot_id: document.getElementById('adm-ads-slot').value.trim() || '6300978111',
+        ads_test_mode: document.getElementById('adm-ads-test').checked ? 'true' : 'false'
+    };
+
+    remoteSettings = { ...remoteSettings, ...payload };
+    settingsSource = 'sheet';
+    updateAdsSettingsUI();
+    if (currentView === 'vault') renderFeedFromLoaded();
+
+    try {
+        await fetch(api, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+                action: 'saveSettings',
+                data: payload
+            })
+        });
+        showToast('Saved Ads config to Settings sheet!');
+    } catch (e) {
+        showToast('Updated locally (check GAS deploy)', 'fa-triangle-exclamation');
+    }
+}
+
+function previewLocalAdsInterval(val) {
+    const n = Math.max(0, parseInt(val, 10) || 0);
+    remoteSettings.ads_interval = String(n);
+    updateAdsSettingsUI();
+    if (currentView === 'vault') renderFeedFromLoaded();
+    showToast(n > 0 ? `Ad interval preview: every ${n} posts` : 'Ads hidden in preview');
+}
+
+function reshuffleAds() {
+    if (currentView === 'vault' && loadedRecords.length) {
+        renderFeedFromLoaded();
+        showToast('Rotated dynamic ads!');
+    }
+}
+
+function buildAdCard(ad, slotIndex) {
+    const item = ad || {};
+    const rawType = String(item.type || '').trim().toLowerCase();
+    const type = rawType || (item.html ? 'html' : (item.image_url && !item.description ? 'image' : 'sponsor'));
+    const interval = parseInt(remoteSettings.ads_interval, 10) || 5;
+    const modeLabel = String(remoteSettings.ads_selection_mode || 'random').trim().toLowerCase() === 'sequential' ? 'Sequential' : 'Random Pick';
+    const testMode = isSettingTrue(remoteSettings.ads_test_mode);
+
+    const badgeDefaults = {
+        image: 'Featured Ad',
+        sponsor: 'Sponsored Post',
+        html: 'Partner HTML',
+        google_ads: 'Google Ad',
+        adsense: 'Google Ad'
+    };
+    const badgeLabel = escapeAdText(item.badge || badgeDefaults[type] || 'Sponsored');
+    const title = escapeAdText(item.title || '');
+    const description = escapeAdText(item.description || '');
+    const ctaText = escapeAdText(item.cta_text || 'Learn More');
+    const linkUrl = safeAdUrl(item.link_url);
+    const imageUrl = safeAdUrl(item.image_url);
+
+    const card = document.createElement('div');
+    card.className = `ad-card ad-type-${type.replace(/[^a-z0-9_-]/g, '') || 'custom'}`;
+    card.dataset.adIndex = String(slotIndex);
+    card.dataset.adType = type;
+    if (item.id) card.dataset.adId = String(item.id);
+
+    const headHtml = `
+        <div class="ad-card-head">
+            <span class="ad-badge"><i class="fa-solid fa-rectangle-ad"></i> ${badgeLabel} #${slotIndex}</span>
+            <span class="ad-meta-tag">Every ${interval} posts · ${modeLabel}</span>
+        </div>
+    `;
+
+    if (type === 'image' && imageUrl) {
+        const imgTag = `<img class="ad-image-banner" src="${escapeAdText(imageUrl)}" alt="${title || 'Sponsored banner'}" loading="lazy">`;
+        const footerHtml = (title || description || item.cta_text) ? `
+            <div class="ad-image-caption">
+                <div class="ad-sponsor-body">
+                    ${title ? `<div class="ad-sponsor-title">${title}</div>` : ''}
+                    ${description ? `<div class="ad-sponsor-desc">${description}</div>` : ''}
+                </div>
+                ${item.cta_text ? `<span class="ad-sponsor-cta">${ctaText} <i class="fa-solid fa-arrow-up-right-from-square"></i></span>` : ''}
+            </div>` : '';
+
+        card.innerHTML = headHtml + (linkUrl
+            ? `<a class="ad-image-link" href="${escapeAdText(linkUrl)}" target="_blank" rel="noopener noreferrer">${imgTag}${footerHtml}</a>`
+            : `<div class="ad-image-link">${imgTag}${footerHtml}</div>`);
+        return card;
+    }
+
+    if (type === 'html' || (item.html && type !== 'google_ads' && type !== 'adsense')) {
+        card.innerHTML = headHtml + `<div class="ad-html-wrap"></div>`;
+        const wrap = card.querySelector('.ad-html-wrap');
+        wrap.innerHTML = String(item.html || '');
+        wrap.querySelectorAll('script').forEach(oldScript => {
+            const newScript = document.createElement('script');
+            Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+            newScript.text = oldScript.text;
+            oldScript.parentNode.replaceChild(newScript, oldScript);
+        });
+        return card;
+    }
+
+    if (type === 'google_ads' || type === 'adsense') {
+        const client = escapeAdText(String(remoteSettings.ads_client_id || 'ca-pub-3940256099942544').trim());
+        const slot = escapeAdText(String(remoteSettings.ads_slot_id || '6300978111').trim());
+        const format = escapeAdText(String(remoteSettings.ads_format || 'fluid').trim() || 'fluid');
+        const showDemo = testMode || isLocalHostname();
+
+        card.innerHTML = headHtml + `
+            <div class="ad-slot-wrap">
+                <ins class="adsbygoogle"
+                    style="display:block; width:100%;"
+                    data-ad-client="${client}"
+                    data-ad-slot="${slot}"
+                    data-ad-format="${format}"
+                    data-full-width-responsive="true"
+                    ${testMode ? 'data-adtest="on"' : ''}></ins>
+                ${showDemo ? `
+                <div class="ad-demo-box">
+                    <div class="ad-demo-icon"><i class="fa-brands fa-google"></i></div>
+                    <div class="ad-demo-body">
+                        <div class="ad-demo-title">${title || 'Google AdSense Demo Unit'} (${testMode ? 'Test ID' : 'Local Preview'})</div>
+                        <div class="ad-demo-sub">Client: <code>${client}</code> · Slot: <code>${slot}</code></div>
+                    </div>
+                    <span class="ad-demo-cta">Ad</span>
+                </div>` : ''}
+            </div>
+        `;
+
+        if (!isLocalHostname()) {
+            try {
+                (window.adsbygoogle = window.adsbygoogle || []).push({});
+            } catch (e) { }
+        }
+        return card;
+    }
+
+    // Default / 'sponsor' / custom structured post
+    const thumbHtml = imageUrl
+        ? `<img class="ad-sponsor-thumb" src="${escapeAdText(imageUrl)}" alt="${title || 'Sponsor'}" loading="lazy">`
+        : `<div class="ad-demo-icon"><i class="fa-solid fa-bullhorn"></i></div>`;
+
+    const actionHtml = linkUrl
+        ? `<a class="ad-sponsor-cta" href="${escapeAdText(linkUrl)}" target="_blank" rel="noopener noreferrer">${ctaText} <i class="fa-solid fa-arrow-up-right-from-square"></i></a>`
+        : `<span class="ad-demo-cta">${ctaText}</span>`;
+
+    card.innerHTML = headHtml + `
+        <div class="ad-sponsor-card">
+            ${thumbHtml}
+            <div class="ad-sponsor-body">
+                ${title ? `<div class="ad-sponsor-title">${title}</div>` : ''}
+                ${description ? `<div class="ad-sponsor-desc">${description}</div>` : ''}
+            </div>
+            ${actionHtml}
+        </div>
+    `;
+    return card;
+}
+
 function renderFeedFromLoaded() {
     const container = document.getElementById('quotes-list');
     container.innerHTML = '';
@@ -439,7 +836,14 @@ function renderFeedFromLoaded() {
         list = sortItemsArray(list);
     }
 
-    list.forEach(it => {
+    const adsEnabled = isSettingTrue(remoteSettings.ads_enabled);
+    const adsInterval = Math.max(0, parseInt(remoteSettings.ads_interval, 10) || 0);
+    const maxAds = Math.max(1, parseInt(remoteSettings.ads_max_per_page, 10) || 6);
+    const activeAds = getActiveAdsList();
+    let adsRendered = 0;
+    let lastAdId = null;
+
+    list.forEach((it, idx) => {
         const text = prefix ? `${it.rawText}\n\n${prefix}` : it.rawText;
         window.quoteMap.set(it.rowNum, text);
         window.urlMap.set(it.rowNum, it.tweetURL || '');
@@ -469,6 +873,15 @@ function renderFeedFromLoaded() {
             isSavedView: false
         });
         container.appendChild(card);
+
+        if (adsEnabled && adsInterval > 0 && activeAds.length > 0 && ((idx + 1) % adsInterval === 0) && adsRendered < maxAds) {
+            adsRendered++;
+            const chosenAd = pickAdForSlot(activeAds, adsRendered, lastAdId);
+            if (chosenAd) {
+                lastAdId = chosenAd.id || String(adsRendered);
+                container.appendChild(buildAdCard(chosenAd, adsRendered));
+            }
+        }
     });
 
     renderQotdBanner();
@@ -1084,6 +1497,7 @@ function initApp() {
     }
 
     setTimeout(hideSplashScreen, 1600);
+    loadRemoteSettings();
     loadSheets().finally(hideSplashScreen);
 }
 
@@ -1120,4 +1534,8 @@ window.adjustFeedFontSize = adjustFeedFontSize;
 window.pickSurpriseQuote = pickSurpriseQuote;
 window.clearTopicFilter = clearTopicFilter;
 window.getBatchCandidates = getBatchCandidates;
+window.saveRemoteAdsSettings = saveRemoteAdsSettings;
+window.previewLocalAdsInterval = previewLocalAdsInterval;
+window.reshuffleAds = reshuffleAds;
+window.loadRemoteSettings = loadRemoteSettings;
 window.addEventListener('DOMContentLoaded', initApp);

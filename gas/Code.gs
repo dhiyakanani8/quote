@@ -11,11 +11,77 @@
  */
 
 const API_VERSION = 2;
+const SETTINGS_SHEET_NAME = "Settings";
+const ADS_SHEET_NAME = "Ads";
 
 const SYSTEM_SHEETS = new Set([
   "Master_Merged_Sheet", "Subscribers", "History",
-  "AffiliateLinks", "Settings", "Index", "Config"
+  "AffiliateLinks", "Settings", "Ads", "Index", "Config"
 ]);
+
+const DEFAULT_SETTINGS_ROWS = [
+  ["ads_enabled", "true", "Show dynamic ads between quotes (true / false)"],
+  ["ads_interval", "5", "Show 1 ad after every N quote posts (e.g. 5 or 10)"],
+  ["ads_selection_mode", "random", "Pick order across active Ads: random or sequential"],
+  ["ads_client_id", "ca-pub-3940256099942544", "Demo Test Google AdSense Publisher ID (ca-pub-XXXXXXXXXXXXXXXX)"],
+  ["ads_slot_id", "6300978111", "Demo Test Google AdSense Slot ID"],
+  ["ads_format", "fluid", "AdSense format (fluid / auto / rectangle)"],
+  ["ads_test_mode", "true", "Enable data-adtest=on & local demo preview (set false in production)"],
+  ["ads_max_per_page", "6", "Maximum number of ads displayed in the feed at once"],
+  ["app_notice", "", "Optional announcement banner shown at top of feed"]
+];
+
+const ADS_HEADERS = [
+  "id", "active", "type", "title", "description",
+  "image_url", "link_url", "cta_text", "html", "badge", "weight"
+];
+
+const DEFAULT_ADS_ROWS = [
+  [
+    "ad_img_1", "true", "image",
+    "QuoteVault Studio — Words Into Art",
+    "Design colorful quote cards with stickers & frames",
+    "icons/social/share-1200x630.png",
+    "https://dhiyakanani8.github.io/quote/",
+    "Open Studio",
+    "",
+    "Featured Banner",
+    1
+  ],
+  [
+    "ad_sponsor_1", "true", "sponsor",
+    "Create Daily Gujarati Status Cards",
+    "Pick any quote, customize fonts, add sparkles & export 4x HD PNG images for WhatsApp and Instagram!",
+    "icons/logo-only/logo-128.png",
+    "https://dhiyakanani8.github.io/quote/",
+    "Try Now",
+    "",
+    "Sponsored Post",
+    1
+  ],
+  [
+    "ad_html_1", "true", "html",
+    "Custom HTML Promo",
+    "",
+    "",
+    "https://dhiyakanani8.github.io/quote/",
+    "",
+    "<div style=\"padding:14px;border-radius:16px;background:linear-gradient(135deg,#062A66,#E76800);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;\"><div><div style=\"font-size:11px;font-weight:800;color:#FFCB12;text-transform:uppercase;\">Partner Spotlight</div><div style=\"font-size:14px;font-weight:800;margin-top:2px;\">Share Inspiring Thoughts Every Day</div><div style=\"font-size:11.5px;opacity:0.9;margin-top:2px;\">100% custom HTML ad slot from Google Sheets</div></div><a href=\"https://dhiyakanani8.github.io/quote/\" target=\"_blank\" rel=\"noopener noreferrer\" style=\"background:#FFCB12;color:#062A66;padding:8px 12px;border-radius:10px;font-size:11.5px;font-weight:900;text-decoration:none;white-space:nowrap;\">Explore</a></div>",
+    "HTML Ad",
+    1
+  ],
+  [
+    "ad_google_1", "true", "google_ads",
+    "Google AdSense Demo Unit",
+    "Uses ads_client_id & ads_slot_id from Settings (or override in html/link_url)",
+    "",
+    "",
+    "",
+    "",
+    "Google Ad",
+    1
+  ]
+];
 
 /**
  * Optimized GET: Handle Data Retrieval, Filters, Sorting, Pagination, Global Search & Metadata
@@ -31,6 +97,23 @@ function doGet(e) {
         .map(s => s.getName())
         .filter(name => !SYSTEM_SHEETS.has(name));
       return jsonResponse_(publicSheets);
+    }
+
+    // Read App Settings + Dynamic Ads List from "Settings" and "Ads" Sheets
+    if (params.action === "settings") {
+      return jsonResponse_(readSettingsPayload_(ss));
+    }
+
+    // Read only active Ads list from "Ads" Sheet
+    if (params.action === "ads") {
+      return jsonResponse_(readAdsPayload_(ss));
+    }
+
+    // Initialize "Settings" & "Ads" Sheets with Demo Config if missing
+    if (params.action === "initSettings") {
+      ensureSettingsSheet_(ss);
+      ensureAdsSheet_(ss);
+      return jsonResponse_(readSettingsPayload_(ss));
     }
 
     // --- 1. GLOBAL SEARCH ACROSS ALL PUBLIC SHEETS ---
@@ -189,6 +272,35 @@ function doPost(e) {
 
     const body = JSON.parse(e.postData.contents);
     const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    // SAVE SETTINGS ACTION (writes key/value pairs to "Settings" sheet)
+    if (body.action === "saveSettings") {
+      const settingsSheet = ensureSettingsSheet_(ss);
+      const updates = body.data || {};
+      const existing = settingsSheet.getDataRange().getValues();
+      const keyMap = new Map();
+      for (let r = 1; r < existing.length; r++) {
+        const k = String(existing[r][0] || "").trim();
+        if (k) keyMap.set(k, r + 1);
+      }
+
+      Object.keys(updates).forEach(k => {
+        const val = updates[k] === undefined || updates[k] === null ? "" : String(updates[k]);
+        if (keyMap.has(k)) {
+          settingsSheet.getRange(keyMap.get(k), 2).setValue(val);
+        } else {
+          settingsSheet.appendRow([k, val, "Custom setting"]);
+        }
+      });
+
+      return jsonResponse_({
+        success: true,
+        apiVersion: API_VERSION,
+        message: "Settings updated",
+        settings: readSettingsPayload_(ss).settings
+      });
+    }
+
     const sheet = ss.getSheetByName(body.sheet);
 
     if (!sheet) return jsonResponse_({ success: false, apiVersion: API_VERSION, message: "Sheet not found" });
@@ -490,6 +602,155 @@ function shuffle_(array, seed) {
  *               3. ADMIN MAINTENANCE & CLEANING TOOLS
  * =================================================================
  */
+
+function getDefaultSettingsMap_() {
+  const map = {};
+  DEFAULT_SETTINGS_ROWS.forEach(([k, v]) => { map[k] = v; });
+  return map;
+}
+
+function getDefaultAdsList_() {
+  return DEFAULT_ADS_ROWS.map(row => {
+    const obj = {};
+    ADS_HEADERS.forEach((h, i) => { obj[h] = row[i]; });
+    return obj;
+  });
+}
+
+function readAdsPayload_(ss) {
+  const sheet = ss.getSheetByName(ADS_SHEET_NAME);
+  if (!sheet) {
+    return {
+      success: true,
+      apiVersion: API_VERSION,
+      fromSheet: false,
+      ads: getDefaultAdsList_()
+    };
+  }
+
+  const values = sheet.getDataRange().getValues();
+  if (values.length < 2) {
+    return {
+      success: true,
+      apiVersion: API_VERSION,
+      fromSheet: true,
+      ads: []
+    };
+  }
+
+  const headers = values[0].map(h => String(h || "").trim().toLowerCase());
+  const ads = [];
+
+  for (let r = 1; r < values.length; r++) {
+    const row = values[r];
+    const obj = {};
+    headers.forEach((h, i) => {
+      if (h) obj[h] = row[i] === undefined || row[i] === null ? "" : row[i];
+    });
+    const activeVal = String(obj.active !== undefined ? obj.active : "true").trim().toLowerCase();
+    if (activeVal === "false" || activeVal === "0" || activeVal === "no" || activeVal === "off") {
+      continue;
+    }
+    if (!obj.type && !obj.html && !obj.image_url && !obj.title) continue;
+    ads.push(obj);
+  }
+
+  return {
+    success: true,
+    apiVersion: API_VERSION,
+    fromSheet: true,
+    ads: ads
+  };
+}
+
+function readSettingsPayload_(ss) {
+  const defaults = getDefaultSettingsMap_();
+  const adsPayload = readAdsPayload_(ss);
+  const sheet = ss.getSheetByName(SETTINGS_SHEET_NAME);
+  if (!sheet) {
+    return {
+      success: true,
+      apiVersion: API_VERSION,
+      fromSheet: false,
+      settings: defaults,
+      adsFromSheet: adsPayload.fromSheet,
+      ads: adsPayload.ads
+    };
+  }
+
+  const values = sheet.getDataRange().getValues();
+  const settings = Object.assign({}, defaults);
+  for (let r = 1; r < values.length; r++) {
+    const k = String(values[r][0] || "").trim();
+    if (!k) continue;
+    settings[k] = values[r][1] === undefined || values[r][1] === null ? "" : String(values[r][1]).trim();
+  }
+
+  return {
+    success: true,
+    apiVersion: API_VERSION,
+    fromSheet: true,
+    settings: settings,
+    adsFromSheet: adsPayload.fromSheet,
+    ads: adsPayload.ads
+  };
+}
+
+function ensureAdsSheet_(ss) {
+  let sheet = ss.getSheetByName(ADS_SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(ADS_SHEET_NAME);
+    sheet.getRange(1, 1, 1, ADS_HEADERS.length).setValues([ADS_HEADERS]);
+    sheet.getRange(1, 1, 1, ADS_HEADERS.length).setFontWeight("bold").setBackground("#E76800").setFontColor("#FFFFFF");
+    sheet.getRange(2, 1, DEFAULT_ADS_ROWS.length, ADS_HEADERS.length).setValues(DEFAULT_ADS_ROWS);
+    sheet.setFrozenRows(1);
+    return sheet;
+  }
+  return sheet;
+}
+
+function ensureSettingsSheet_(ss) {
+  let sheet = ss.getSheetByName(SETTINGS_SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(SETTINGS_SHEET_NAME);
+    sheet.getRange(1, 1, 1, 3).setValues([["key", "value", "description"]]);
+    sheet.getRange(1, 1, 1, 3).setFontWeight("bold").setBackground("#062A66").setFontColor("#FFFFFF");
+    sheet.getRange(2, 1, DEFAULT_SETTINGS_ROWS.length, 3).setValues(DEFAULT_SETTINGS_ROWS);
+    sheet.setFrozenRows(1);
+    return sheet;
+  }
+
+  const values = sheet.getDataRange().getValues();
+  if (values.length === 0) {
+    sheet.getRange(1, 1, 1, 3).setValues([["key", "value", "description"]]);
+    sheet.getRange(2, 1, DEFAULT_SETTINGS_ROWS.length, 3).setValues(DEFAULT_SETTINGS_ROWS);
+    return sheet;
+  }
+
+  const existingKeys = new Set();
+  for (let r = 1; r < values.length; r++) {
+    const k = String(values[r][0] || "").trim();
+    if (k) existingKeys.add(k);
+  }
+
+  DEFAULT_SETTINGS_ROWS.forEach(([k, v, desc]) => {
+    if (!existingKeys.has(k)) {
+      sheet.appendRow([k, v, desc]);
+    }
+  });
+  return sheet;
+}
+
+/**
+ * Run this once in Google Apps Script editor to create BOTH "Settings" and "Ads" tabs
+ * with dynamic post-interval config and demo HTML / Image / Sponsor / Google Ads rows.
+ */
+function setupSettingsSheetWithDemoAds() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  ensureSettingsSheet_(ss);
+  ensureAdsSheet_(ss);
+  Logger.log('Settings and Ads sheets are ready with dynamic demo ads!');
+}
 
 /**
  * Inserts 'xupdate' and 'Remove' headers immediately after 'datetime'

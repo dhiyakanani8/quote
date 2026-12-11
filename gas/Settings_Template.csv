@@ -1,0 +1,10 @@
+key,value,description
+ads_enabled,true,Show dynamic ads between quotes (true / false)
+ads_interval,5,Show 1 ad after every N quote posts (e.g. 5 or 10)
+ads_selection_mode,random,Pick order across active Ads: random or sequential
+ads_client_id,ca-pub-3940256099942544,Demo Test Google AdSense Publisher ID (ca-pub-XXXXXXXXXXXXXXXX)
+ads_slot_id,6300978111,Demo Test Google AdSense Slot ID
+ads_format,fluid,AdSense format (fluid / auto / rectangle)
+ads_test_mode,true,Enable data-adtest=on & local demo preview (set false in production)
+ads_max_per_page,6,Maximum number of ads displayed in the feed at once
+app_notice,,Optional announcement banner shown at top of feed

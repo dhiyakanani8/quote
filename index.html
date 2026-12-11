@@ -243,6 +243,49 @@
             </button>
         </div>
 
+        <div class="app-card-box" id="ads-settings-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <div>
+                    <div style="font-size:13px; font-weight:800;">📢 Dynamic Ads & Settings</div>
+                    <div id="ads-summary-txt" style="font-size:11px; color:var(--text-dim); font-weight:700;">Every 5 quotes · 4 active ads · Random</div>
+                </div>
+                <span id="ads-source-badge" class="ad-meta-tag">Demo Mode</span>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <span style="font-size:11px; font-weight:800; color:var(--text-dim);">Preview:</span>
+                <button class="mini-pill" style="padding:5px 10px; font-size:11px;" onclick="previewLocalAdsInterval(5)">Every 5</button>
+                <button class="mini-pill" style="padding:5px 10px; font-size:11px;" onclick="previewLocalAdsInterval(10)">Every 10</button>
+                <button class="mini-pill" style="padding:5px 10px; font-size:11px;" onclick="previewLocalAdsInterval(0)">Off</button>
+                <button class="mini-pill" style="padding:5px 10px; font-size:11px;" onclick="reshuffleAds()"><i class="fa-solid fa-shuffle"></i> Shuffle Ads</button>
+            </div>
+            <div id="adm-ads-editor" style="display:none; border-top:1px dashed var(--border); padding-top:8px;">
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+                    <label class="toggle-chip" style="padding:6px 10px; background:var(--surface);">
+                        <input type="checkbox" id="adm-ads-enabled" checked style="display:inline-block; width:auto; margin:0; accent-color:var(--accent);">
+                        <span>Ads Enabled</span>
+                    </label>
+                    <label class="toggle-chip" style="padding:6px 10px; background:var(--surface);">
+                        <input type="checkbox" id="adm-ads-test" checked style="display:inline-block; width:auto; margin:0; accent-color:var(--accent);">
+                        <span>Test Mode</span>
+                    </label>
+                </div>
+                <div class="setup-label">Show Ad After Every N Posts</div>
+                <input type="number" id="adm-ads-interval" value="5" min="1" max="50">
+                <div class="setup-label">Ad Rotation Mode</div>
+                <select id="adm-ads-mode">
+                    <option value="random">Random (weighted)</option>
+                    <option value="sequential">Sequential</option>
+                </select>
+                <div class="setup-label">AdSense Client ID</div>
+                <input id="adm-ads-client" value="ca-pub-3940256099942544" placeholder="ca-pub-XXXXXXXXXXXXXXXX">
+                <div class="setup-label">AdSense Slot ID</div>
+                <input id="adm-ads-slot" value="6300978111" placeholder="1234567890">
+                <button onclick="saveRemoteAdsSettings()" class="mini-pill active" style="width:100%; justify-content:center; margin-top:8px; background:#062A66; border-color:#062A66;">
+                    <i class="fa-solid fa-floppy-disk"></i> Save to Google Sheet "Settings"
+                </button>
+            </div>
+        </div>
+
         <button onclick="saveAndSync()" class="btn-primary" style="margin-top:16px;">
             <i class="fa-solid fa-cloud-arrow-down"></i> Sync & Save Workspace
         </button>
@@ -250,6 +293,9 @@
 
     <!-- Quotes Feed -->
     <div class="feed-container">
+        <div id="app-notice-banner" class="app-notice-banner">
+            <i class="fa-solid fa-bullhorn"></i> <span id="app-notice-txt"></span>
+        </div>
         <div id="qotd-banner" class="qotd-banner"></div>
         <div id="quotes-list"></div>
 
