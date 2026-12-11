@@ -21,6 +21,7 @@ let randomSortSeed = String(Date.now());
 let loadedAdsClientId = '';
 let settingsSource = 'demo';
 let adsSource = 'demo';
+let userPickedWorkspace = false;
 
 const DEFAULT_DEMO_ADS = [
     {
@@ -127,9 +128,210 @@ function applyBodyClasses(themeVal, appViewVal) {
     }
 }
 
-function savePreferences() {
+function getMasterApiUrl() {
+    return (window.QVConfig && window.QVConfig.MASTER_API_URL) ||
+        'https://script.google.com/macros/s/AKfycbxC-GMDDE0ONl94SuEM4vPgaiFl8wccxj1wUTXQDt4GcJm0KWSAclYODS9E0JUAOh_WkQ/exec';
+}
+
+let activeSettingsApiUrl = '';
+
+function getCustomLocalWorkspaces() {
+    try {
+        const key = (window.QVConfig && window.QVConfig.CUSTOM_WORKSPACES_KEY) || 'qv_custom_workspaces_v1';
+        const raw = localStorage.getItem(key);
+        const arr = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(arr)) return [];
+        const cleaned = arr.filter(w => !(w && (w.title === 'My Extra Quotes' || String(w.url || '').includes('?extra=1'))));
+        if (cleaned.length !== arr.length) {
+            saveCustomLocalWorkspaces(cleaned);
+        }
+        return cleaned;
+    } catch (e) {
+        return [];
+    }
+}
+
+function saveCustomLocalWorkspaces(list) {
+    try {
+        const key = (window.QVConfig && window.QVConfig.CUSTOM_WORKSPACES_KEY) || 'qv_custom_workspaces_v1';
+        localStorage.setItem(key, JSON.stringify(list));
+    } catch (e) { }
+}
+
+function getEffectiveWorkspaces() {
+    const base = (window.QVConfig && window.QVConfig.defaultWorkspaces) || [];
+    const custom = getCustomLocalWorkspaces();
+    const seen = new Set();
+    const merged = [];
+
+    [...base, ...custom].forEach(ws => {
+        if (!ws) return;
+        const activeVal = ws.active === undefined || ws.active === '' ? 'true' : ws.active;
+        if (!isSettingTrue(activeVal)) return;
+        const title = String(ws.title || '').trim();
+        const url = String(ws.url || '').trim();
+        if (!title || !url || seen.has(url)) return;
+        seen.add(url);
+        merged.push({ ...ws, title, url });
+    });
+
+    return merged;
+}
+
+function renderWorkspacesDropdown(preferredUrl) {
+    const sel = document.getElementById('api-url');
+    if (!sel) return '';
+
+    const list = getEffectiveWorkspaces();
+    const prevValue = sel.value;
+    sel.innerHTML = '';
+
+    list.forEach(ws => {
+        const opt = document.createElement('option');
+        opt.value = ws.url;
+        opt.textContent = ws.title;
+        sel.appendChild(opt);
+    });
+
+    const target = preferredUrl || (userPickedWorkspace ? prevValue : '');
+    if (target && list.some(ws => ws.url === target)) {
+        sel.value = target;
+    } else if (list.length > 0) {
+        sel.value = list[0].url;
+    }
+
+    updateCustomWorkspacesUI();
+    return sel.value;
+}
+
+function updateCustomWorkspacesUI() {
+    const sel = document.getElementById('api-url');
+    const delBtn = document.getElementById('delete-ws-btn');
+    const chipBox = document.getElementById('custom-ws-list');
+    const customList = getCustomLocalWorkspaces();
+    const currentVal = sel ? sel.value : '';
+
+    if (delBtn) {
+        const isCurrentCustom = customList.some(w => String(w.url || '').trim() === currentVal);
+        delBtn.style.display = isCurrentCustom ? 'inline-flex' : 'none';
+    }
+
+    if (chipBox) {
+        chipBox.innerHTML = '';
+        if (customList.length === 0) {
+            chipBox.style.display = 'none';
+        } else {
+            chipBox.style.display = 'flex';
+            customList.forEach(w => {
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = 'mini-pill';
+                chip.style.cssText = 'padding:4px 9px; font-size:11px; border-color:rgba(220,38,38,0.28);';
+                chip.title = 'Delete custom workspace';
+                chip.innerHTML = `<span></span> <i class="fa-solid fa-xmark" style="color:#dc2626;"></i>`;
+                chip.querySelector('span').textContent = w.title;
+                chip.addEventListener('click', () => deleteCustomWorkspace(w.url));
+                chipBox.appendChild(chip);
+            });
+        }
+    }
+}
+
+function deleteCustomWorkspace(targetUrl) {
+    const sel = document.getElementById('api-url');
+    const urlToRemove = String(targetUrl || (sel ? sel.value : '')).trim();
+    if (!urlToRemove) return;
+
+    const customList = getCustomLocalWorkspaces();
+    const removed = customList.find(w => String(w.url || '').trim() === urlToRemove);
+    if (!removed) {
+        showToast('Default sheet workspaces cannot be deleted here', 'fa-circle-info');
+        return;
+    }
+
+    const remaining = customList.filter(w => String(w.url || '').trim() !== urlToRemove);
+    saveCustomLocalWorkspaces(remaining);
+
+    const wasSelected = sel && sel.value === urlToRemove;
+    if (wasSelected) {
+        userPickedWorkspace = false;
+    }
+
+    renderWorkspacesDropdown(wasSelected ? '' : (sel ? sel.value : ''));
+    savePreferences(userPickedWorkspace);
+    showToast(`Deleted "${removed.title}" workspace`);
+
+    if (wasSelected) {
+        apiSupportsV2 = false;
+        currentSheet = '';
+        page = 1;
+        hasMore = true;
+        loadedRecords = [];
+        activeTopicFilter = '';
+        spotlightItem = null;
+        spotlightIsSurprise = false;
+        qotdDismissed = false;
+        updateTopicChipUI();
+        renderQotdBanner();
+        document.getElementById('quotes-list').innerHTML = '';
+        document.getElementById('counter').innerHTML = '<span class="dot"></span> 0 / 0';
+        loadRemoteSettings().finally(() => loadSheets());
+    }
+}
+
+function toggleAddWorkspaceBox(forceState) {
+    const box = document.getElementById('add-workspace-box');
+    if (!box) return;
+    const nextOpen = typeof forceState === 'boolean' ? forceState : box.style.display === 'none';
+    box.style.display = nextOpen ? 'block' : 'none';
+    if (nextOpen) {
+        document.getElementById('new-ws-title')?.focus();
+    }
+}
+
+async function addWorkspaceFromUI() {
+    const titleInp = document.getElementById('new-ws-title');
+    const urlInp = document.getElementById('new-ws-url');
+    const title = String(titleInp?.value || '').trim();
+    const url = String(urlInp?.value || '').trim();
+
+    if (!title) {
+        showToast('Enter workspace title', 'fa-triangle-exclamation');
+        return;
+    }
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/i.test(url) && !/^https?:\/\//i.test(url)) {
+        showToast('Enter a valid Web App https:// URL', 'fa-triangle-exclamation');
+        return;
+    }
+
+    const custom = getCustomLocalWorkspaces().filter(w => w.url !== url);
+    custom.push({
+        id: 'ws_custom_' + Date.now(),
+        active: 'true',
+        title,
+        url,
+        is_default: 'false',
+        isCustom: true
+    });
+    saveCustomLocalWorkspaces(custom);
+
+    userPickedWorkspace = true;
+    renderWorkspacesDropdown(url);
+    savePreferences(true);
+
+    if (titleInp) titleInp.value = '';
+    if (urlInp) urlInp.value = '';
+    toggleAddWorkspaceBox(false);
+    showToast(`Workspace "${title}" added!`);
+
+    onApiChange();
+}
+
+function savePreferences(markWorkspaceCustom) {
+    if (markWorkspaceCustom === true) userPickedWorkspace = true;
     const prefs = {
         apiUrl: document.getElementById('api-url').value,
+        apiUrlCustom: userPickedWorkspace,
         limit: document.getElementById('page-limit').value,
         theme: document.getElementById('theme-select').value,
         prefix: document.getElementById('prefix-name').value,
@@ -151,14 +353,21 @@ function adjustFeedFontSize(delta) {
 }
 
 function loadPreferences() {
+    renderWorkspacesDropdown();
     try {
         const raw = localStorage.getItem(window.QVConfig.PREFS_KEY);
         if (!raw) return;
         const prefs = JSON.parse(raw);
-        if (prefs.apiUrl) {
+        userPickedWorkspace = !!prefs.apiUrlCustom;
+        if (userPickedWorkspace && prefs.apiUrl) {
             const sel = document.getElementById('api-url');
-            if ([...sel.options].some(o => o.value === prefs.apiUrl)) sel.value = prefs.apiUrl;
+            if ([...sel.options].some(o => o.value === prefs.apiUrl)) {
+                sel.value = prefs.apiUrl;
+            } else {
+                userPickedWorkspace = false;
+            }
         }
+        updateCustomWorkspacesUI();
         if (prefs.limit) document.getElementById('page-limit').value = prefs.limit;
         const themeVal = prefs.theme !== undefined ? prefs.theme : '';
         document.getElementById('theme-select').value = themeVal;
@@ -227,19 +436,41 @@ function registerServiceWorker() {
     }
 }
 
-function toggleSetup() {
-    document.getElementById('setup-drawer').classList.toggle('open');
+function closeOverlays() {
+    document.getElementById('setup-drawer')?.classList.remove('open');
+    document.getElementById('filterDrawer')?.classList.remove('open');
+    const o = document.getElementById('overlay');
+    if (o) o.style.display = 'none';
+}
+
+function toggleSetup(forceState) {
+    const drawer = document.getElementById('setup-drawer');
+    const overlay = document.getElementById('overlay');
+    if (!drawer) return;
+    const nextOpen = typeof forceState === 'boolean' ? forceState : !drawer.classList.contains('open');
+    if (nextOpen) {
+        document.getElementById('filterDrawer')?.classList.remove('open');
+        drawer.classList.add('open');
+        drawer.scrollTop = 0;
+        if (overlay) overlay.style.display = 'block';
+    } else {
+        drawer.classList.remove('open');
+        if (overlay && !document.getElementById('filterDrawer')?.classList.contains('open')) {
+            overlay.style.display = 'none';
+        }
+    }
 }
 
 function saveAndSync() {
     savePreferences();
-    toggleSetup();
+    toggleSetup(false);
     loadRemoteSettings().finally(() => loadSheets());
     showToast('Workspace synced & saved');
 }
 
 function onApiChange() {
-    savePreferences();
+    savePreferences(true);
+    updateCustomWorkspacesUI();
     apiSupportsV2 = false;
     currentSheet = '';
     page = 1;
@@ -293,7 +524,7 @@ async function loadSheets() {
             box.appendChild(btn);
             if (i === 0) btn.click();
         });
-        document.getElementById('setup-drawer').classList.remove('open');
+        toggleSetup(false);
     } catch (e) {
         console.log('Check API Connection', e);
         showToast('API connection failed', 'fa-triangle-exclamation');
@@ -572,6 +803,11 @@ function updateAdsSettingsUI() {
     const mode = String(remoteSettings.ads_selection_mode || 'random').trim().toLowerCase() === 'sequential' ? 'Sequential' : 'Random';
     const activeAds = getActiveAdsList();
 
+    const adsSettingsBox = document.getElementById('ads-settings-box');
+    if (adsSettingsBox) {
+        adsSettingsBox.style.display = testMode ? 'flex' : 'none';
+    }
+
     if (badge) {
         const liveSheet = settingsSource === 'sheet' || adsSource === 'sheet';
         badge.textContent = liveSheet
@@ -615,27 +851,59 @@ function updateAdsSettingsUI() {
 }
 
 async function loadRemoteSettings() {
-    const api = document.getElementById('api-url').value;
-    try {
-        const res = await fetch(api + '?action=settings').then(r => r.json());
-        if (res && res.success && res.settings) {
-            remoteSettings = { ...remoteSettings, ...res.settings };
-            settingsSource = res.fromSheet ? 'sheet' : 'api-default';
-            if (Array.isArray(res.ads) && res.ads.length > 0) {
-                remoteAdsList = res.ads;
-                adsSource = res.adsFromSheet ? 'sheet' : 'api-default';
+    const activeApi = document.getElementById('api-url')?.value || '';
+    const masterApi = getMasterApiUrl();
+    const candidates = [...new Set([activeApi, masterApi].filter(Boolean))];
+
+    let chosenRes = null;
+    let chosenApi = '';
+
+    for (const url of candidates) {
+        try {
+            const res = await fetch(url + '?action=settings').then(r => r.json());
+            if (res && res.success && res.settings) {
+                if (!chosenRes) {
+                    chosenRes = res;
+                    chosenApi = url;
+                }
+                if (res.fromSheet || res.adsFromSheet) {
+                    chosenRes = res;
+                    chosenApi = url;
+                    break;
+                }
+            }
+        } catch (e) { }
+    }
+
+    if (chosenRes) {
+        activeSettingsApiUrl = chosenApi;
+        remoteSettings = { ...remoteSettings, ...chosenRes.settings };
+        settingsSource = chosenRes.fromSheet ? 'sheet' : 'api-default';
+
+        if (Array.isArray(chosenRes.ads)) {
+            if (chosenRes.adsFromSheet) {
+                remoteAdsList = chosenRes.ads;
+                adsSource = 'sheet';
+            } else if (chosenRes.ads.length > 0) {
+                remoteAdsList = chosenRes.ads;
+                adsSource = 'api-default';
             } else {
                 remoteAdsList = [...DEFAULT_DEMO_ADS];
                 adsSource = 'demo';
             }
-            ensureAdSenseScript();
-            updateAdsSettingsUI();
-            if (currentView === 'vault' && loadedRecords.length) {
-                renderFeedFromLoaded();
-            }
-            return;
+        } else {
+            remoteAdsList = [...DEFAULT_DEMO_ADS];
+            adsSource = 'demo';
         }
-    } catch (e) { }
+
+        ensureAdSenseScript();
+        updateAdsSettingsUI();
+        if (currentView === 'vault' && loadedRecords.length) {
+            renderFeedFromLoaded();
+        }
+        return;
+    }
+
     settingsSource = 'demo';
     adsSource = 'demo';
     remoteAdsList = [...DEFAULT_DEMO_ADS];
@@ -644,7 +912,7 @@ async function loadRemoteSettings() {
 
 async function saveRemoteAdsSettings() {
     if (!isAdmin) return;
-    const api = document.getElementById('api-url').value;
+    const api = activeSettingsApiUrl || getMasterApiUrl();
     const modeSel = document.getElementById('adm-ads-mode');
     const payload = {
         ads_enabled: document.getElementById('adm-ads-enabled').checked ? 'true' : 'false',
@@ -1463,6 +1731,7 @@ function debounceFilter() {
 function toggleFilter() {
     const d = document.getElementById('filterDrawer');
     const o = document.getElementById('overlay');
+    document.getElementById('setup-drawer')?.classList.remove('open');
     const isOpen = d.classList.toggle('open');
     o.style.display = isOpen ? 'block' : 'none';
 }
@@ -1471,7 +1740,7 @@ function scrollToTop() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-function initApp() {
+async function initApp() {
     loadPreferences();
     migrateSavedMap();
     updateSavedCounter();
@@ -1538,4 +1807,8 @@ window.saveRemoteAdsSettings = saveRemoteAdsSettings;
 window.previewLocalAdsInterval = previewLocalAdsInterval;
 window.reshuffleAds = reshuffleAds;
 window.loadRemoteSettings = loadRemoteSettings;
+window.toggleAddWorkspaceBox = toggleAddWorkspaceBox;
+window.addWorkspaceFromUI = addWorkspaceFromUI;
+window.deleteCustomWorkspace = deleteCustomWorkspace;
+window.closeOverlays = closeOverlays;
 window.addEventListener('DOMContentLoaded', initApp);

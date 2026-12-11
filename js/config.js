@@ -1,7 +1,33 @@
 window.QVConfig = {
+    MASTER_API_URL: 'https://script.google.com/macros/s/AKfycbxC-GMDDE0ONl94SuEM4vPgaiFl8wccxj1wUTXQDt4GcJm0KWSAclYODS9E0JUAOh_WkQ/exec',
     SAVED_KEY: 'qv_saved_quotes_v1',
     PREFS_KEY: 'qv_prefs_v1',
     CUSTOM_TEMPLATES_KEY: 'qv_studio_templates_v1',
+    CUSTOM_WORKSPACES_KEY: 'qv_custom_workspaces_v1',
+
+    defaultWorkspaces: [
+        {
+            id: 'ws_1',
+            active: 'true',
+            title: 'Workspace 1',
+            url: 'https://script.google.com/macros/s/AKfycbxk6lpb3kDEq3xp9HdLekqwkF0uJ5cimOmd0iYjZP0g8KakzYrT38E_-LnHKPC-r_OW/exec',
+            is_default: 'false'
+        },
+        {
+            id: 'ws_2',
+            active: 'true',
+            title: 'Workspace 2 (Gujarati)',
+            url: 'https://script.google.com/macros/s/AKfycbz1n2betusQxtHRpyQVc7OlMK8YAGsNHa60HFu9mZ0Mpg4W8gUdv-R3CJwPPtxH8uhR/exec',
+            is_default: 'false'
+        },
+        {
+            id: 'ws_3',
+            active: 'true',
+            title: 'Main',
+            url: 'https://script.google.com/macros/s/AKfycbxC-GMDDE0ONl94SuEM4vPgaiFl8wccxj1wUTXQDt4GcJm0KWSAclYODS9E0JUAOh_WkQ/exec',
+            is_default: 'true'
+        }
+    ],
 
     fonts: [
         'Anek Gujarati', 'Baloo Bhai 2', 'Fredoka', 'Nunito', 'Hind Vadodara',

@@ -155,6 +155,10 @@ function doGet(e) {
       return jsonResponse_({ success: false, apiVersion: API_VERSION, message: "sheet parameter required" });
     }
 
+    if (SYSTEM_SHEETS.has(sheetName)) {
+      return jsonResponse_({ success: false, apiVersion: API_VERSION, message: "Access denied" });
+    }
+
     const sheet = ss.getSheetByName(sheetName);
     if (!sheet) {
       return jsonResponse_({ success: false, apiVersion: API_VERSION, message: "Sheet not found" });

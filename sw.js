@@ -1,4 +1,4 @@
-const CACHE_NAME = 'quotevault-app-v17';
+const CACHE_NAME = 'quotevault-app-v23';
 const APP_SHELL = [
     './',
     './index.html',

@@ -194,18 +194,33 @@
             <button class="icon-btn" style="width:32px; height:32px;" onclick="toggleSetup()"><i class="fa-solid fa-xmark"></i></button>
         </div>
 
-        <div class="setup-label">Google Apps Script Web App URL</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:10px;">
+            <div class="setup-label" style="margin-top:0;">Workspace Server</div>
+            <div style="display:flex; gap:6px; align-items:center;">
+                <button id="delete-ws-btn" type="button" class="mini-pill" style="display:none; padding:3px 9px; font-size:11px; color:#dc2626; border-color:rgba(220,38,38,0.35); background:rgba(220,38,38,0.08);" onclick="deleteCustomWorkspace()"><i class="fa-solid fa-trash"></i> Delete</button>
+                <button type="button" class="mini-pill" style="padding:3px 9px; font-size:11px;" onclick="toggleAddWorkspaceBox()"><i class="fa-solid fa-plus"></i> Add</button>
+            </div>
+        </div>
         <select id="api-url" onchange="onApiChange()">
-            <option value="https://script.google.com/macros/s/AKfycbxk6lpb3kDEq3xp9HdLekqwkF0uJ5cimOmd0iYjZP0g8KakzYrT38E_-LnHKPC-r_OW/exec">
-                Workspace 1 (AKfycbxk6lpb...)
-            </option>
-            <option value="https://script.google.com/macros/s/AKfycbz1n2betusQxtHRpyQVc7OlMK8YAGsNHa60HFu9mZ0Mpg4W8gUdv-R3CJwPPtxH8uhR/exec">
-                Workspace 2 (AKfycbz1n2be...)
-            </option>
             <option value="https://script.google.com/macros/s/AKfycbxC-GMDDE0ONl94SuEM4vPgaiFl8wccxj1wUTXQDt4GcJm0KWSAclYODS9E0JUAOh_WkQ/exec">
-                Workspace 3 (AKfycbxC-GMD...)
+                Main
             </option>
         </select>
+        <div id="custom-ws-list" style="display:none; flex-wrap:wrap; gap:6px; margin-top:8px;"></div>
+
+        <div id="add-workspace-box" class="app-card-box" style="display:none; margin-top:8px;">
+            <div style="font-size:12px; font-weight:800; color:var(--text-main);">➕ Add Workspace Server</div>
+            <input id="new-ws-title" placeholder="Workspace Title (e.g. Shayari Hub)">
+            <input id="new-ws-url" placeholder="https://script.google.com/macros/s/.../exec">
+            <div style="display:flex; gap:8px; margin-top:4px;">
+                <button type="button" onclick="addWorkspaceFromUI()" class="mini-pill active" style="flex:1; justify-content:center; background:#062A66; border-color:#062A66;">
+                    <i class="fa-solid fa-check"></i> Save & Connect
+                </button>
+                <button type="button" onclick="toggleAddWorkspaceBox(false)" class="mini-pill" style="justify-content:center;">
+                    Cancel
+                </button>
+            </div>
+        </div>
 
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
             <div>
@@ -243,7 +258,7 @@
             </button>
         </div>
 
-        <div class="app-card-box" id="ads-settings-box">
+        <div class="app-card-box" id="ads-settings-box" style="display:none;">
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
                 <div>
                     <div style="font-size:13px; font-weight:800;">📢 Dynamic Ads & Settings</div>
@@ -324,7 +339,7 @@
     <button id="scrollTopBtn" onclick="scrollToTop()"><i class="fa-solid fa-arrow-up"></i></button>
 
     <!-- Advanced Filter Bottom Sheet -->
-    <div class="overlay" id="overlay" onclick="toggleFilter()"></div>
+    <div class="overlay" id="overlay" onclick="closeOverlays()"></div>
     <div id="filterDrawer">
         <div class="sheet-handle"></div>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
